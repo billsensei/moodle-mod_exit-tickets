@@ -1,0 +1,99 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_exitticket/ticket
+
+    The whole ticket as one form.
+
+    Example context (json):
+    {
+        "name": "Today's exit ticket",
+        "intro": "",
+        "fullname": "Taro Yamada",
+        "closes": "",
+        "preview": false,
+        "action": "#",
+        "sesskey": "abc",
+        "courseurl": "#",
+        "haserrors": false,
+        "questions": [
+            {
+                "id": 1,
+                "heading": "Question 1 of 1",
+                "required": true,
+                "text": "<p>Did you enjoy today?</p>",
+                "ischoice": true,
+                "inputtype": "radio",
+                "inputname": "q1",
+                "choices": [{"value": 1, "label": "Yes", "checked": false}]
+            }
+        ]
+    }
+}}
+<div class="mod_exitticket-ticket">
+    <h2>{{name}}</h2>
+    {{#preview}}
+        <div class="alert alert-info">{{#str}} previewnotice, mod_exitticket {{/str}}</div>
+    {{/preview}}
+    <p class="fw-bold">{{#str}} answeringas, mod_exitticket, {{fullname}} {{/str}}</p>
+    {{#closes}}<p>{{closes}}</p>{{/closes}}
+    {{{intro}}}
+    {{#haserrors}}
+        <div class="alert alert-danger" role="alert" tabindex="-1" autofocus>
+            {{#generalerror}}<p class="mb-0">{{generalerror}}</p>{{/generalerror}}
+            {{^generalerror}}
+                <p>{{#str}} errorsummary, mod_exitticket {{/str}}</p>
+                <ul class="mb-0">
+                    {{#errorlist}}
+                        <li><a href="#mod_exitticket-q{{id}}">{{#str}} questionnumber, mod_exitticket, {{number}} {{/str}}: {{message}}</a></li>
+                    {{/errorlist}}
+                </ul>
+            {{/generalerror}}
+        </div>
+    {{/haserrors}}
+    <form method="post" action="{{action}}" autocomplete="off">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#questions}}
+            <fieldset class="mod_exitticket-question" id="mod_exitticket-q{{id}}" tabindex="-1"
+                aria-describedby="mod_exitticket-text{{id}}">
+                <legend>
+                    {{heading}}
+                    <span class="small">
+                        ({{#required}}{{#str}} requiredmark, mod_exitticket {{/str}}{{/required}}{{^required}}{{#str}} optionalmark, mod_exitticket {{/str}}{{/required}})
+                    </span>
+                </legend>
+                {{#error}}<p class="text-danger fw-bold">{{error}}</p>{{/error}}
+                {{#media}}{{> mod_exitticket/media }}{{/media}}
+                <div id="mod_exitticket-text{{id}}">{{{text}}}</div>
+                {{#ischoice}}{{> mod_exitticket/question_choice }}{{/ischoice}}
+                {{#isscale}}{{> mod_exitticket/question_scale }}{{/isscale}}
+                {{#istext}}{{> mod_exitticket/question_text }}{{/istext}}
+            </fieldset>
+        {{/questions}}
+        <div class="mod_exitticket-submit">
+            <button type="submit" class="btn btn-primary" name="submitticket" value="1" {{#preview}}disabled{{/preview}}>
+                {{#str}} submitticket, mod_exitticket {{/str}}
+            </button>
+        </div>
+    </form>
+    <p><a href="{{courseurl}}">{{#str}} backtocourse, mod_exitticket {{/str}}</a></p>
+</div>
+{{#js}}
+    require(['mod_exitticket/media'], function(media) {
+        media.init();
+    });
+{{/js}}

@@ -27,12 +27,17 @@ namespace mod_exitticket\local\question_types;
 /**
  * Multiple choice with one answer.
  */
-class multichoice extends question_type {
+class multichoice extends choice_based {
     /** @var int Fewest options allowed. */
     const MIN_OPTIONS = 2;
 
     /** @var int Most options allowed. */
     const MAX_OPTIONS = 6;
+
+    #[\Override]
+    public function choices(\stdClass $question): array {
+        return json_decode($question->options ?? '[]', true);
+    }
 
     /**
      * Returns the filled-in options, in order.

@@ -1,8 +1,8 @@
-# Changes in 0.2.0
+# Changes in 0.3.0
 
-- Teachers can add, edit, reorder and delete up to five questions on a new "Edit questions" page.
-- Five question types: one answer, several answers, scale 1 to 5, yes/no and short text.
-- Each question can have an image, audio or video file with alt text and a transcript.
-- Optional opening and closing times in the activity settings.
-- Once students have started, question types, options and scale labels are locked and
-  questions cannot be deleted.
+- Students can answer the ticket on one page designed for phones, with images, audio and
+  video, and send it once. The time taken is recorded.
+- Messages for a ticket that is not open yet, closed, empty or already submitted.
+- Teachers can preview the student page.
+- Privacy API: students' answers can be exported and deleted.
+- Media uploads are limited to formats web browsers can show or play.

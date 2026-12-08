@@ -33,6 +33,9 @@ class questions {
     /** @var int Most questions one ticket can have. */
     const MAX = 5;
 
+    /** @var string[] File type groups that web browsers can show or play. */
+    const MEDIA_TYPES = ['web_image', 'html_audio', 'html_video'];
+
     /**
      * Returns the questions of a ticket in display order.
      *
@@ -77,6 +80,8 @@ class questions {
      */
     public static function editor_options(\stdClass $course, \context_module $context): array {
         global $CFG;
+        // Defines EDITOR_UNLIMITED_FILES, which is not loaded on every request.
+        require_once($CFG->libdir . '/formslib.php');
         return [
             'context' => $context,
             'maxfiles' => EDITOR_UNLIMITED_FILES,
@@ -97,7 +102,7 @@ class questions {
             'maxfiles' => 1,
             'maxbytes' => get_max_upload_file_size($CFG->maxbytes, $course->maxbytes),
             'subdirs' => 0,
-            'accepted_types' => ['audio', 'video', 'image'],
+            'accepted_types' => self::MEDIA_TYPES,
         ];
     }
 
@@ -114,7 +119,8 @@ class questions {
      * @return int The question id.
      */
     public static function save(\stdClass $course, \context_module $context, int $exitticketid, \stdClass $data): int {
-        global $DB;
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/filelib.php');
 
         $existing = empty($data->questionid) ? null : self::get($exitticketid, $data->questionid);
 

@@ -1,0 +1,138 @@
+/**
+ * This file is part of Moodle - https: *moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <https: *www.gnu.org/licenses/>.
+ */
+
+/* The student ticket. Colours come from the theme's variables. */
+.mod_exitticket-ticket {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0.5rem;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.mod_exitticket-question {
+    min-width: 0;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+}
+
+.mod_exitticket-question legend {
+    font-size: 1.125rem;
+}
+
+.mod_exitticket-question img,
+.mod_exitticket-question video {
+    max-width: 100%;
+    height: auto;
+}
+
+.mod_exitticket-question audio {
+    width: 100%;
+}
+
+.mod_exitticket-option,
+.mod_exitticket-point {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.mod_exitticket-option {
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.mod_exitticket-option input,
+.mod_exitticket-point input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.mod_exitticket-scale {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+.mod_exitticket-point {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.25rem 0;
+}
+
+.mod_exitticket-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.mod_exitticket-ends span:last-child {
+    text-align: end;
+}
+
+.mod_exitticket-option:has(input:checked),
+.mod_exitticket-point:has(input:checked) {
+    border-color: var(--bs-primary);
+    box-shadow: inset 0 0 0 2px var(--bs-primary);
+}
+
+.mod_exitticket-option:focus-within,
+.mod_exitticket-point:focus-within {
+    outline: 3px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.mod_exitticket-ticket textarea {
+    font-size: 1rem;
+}
+
+.mod_exitticket-ticket summary,
+.mod_exitticket-back {
+    min-height: 3rem;
+    padding-top: 0.75rem;
+}
+
+.mod_exitticket-submit {
+    padding: 0.5rem 0;
+}
+
+.mod_exitticket-submit .btn {
+    width: 100%;
+    min-height: 3rem;
+    font-size: 1.125rem;
+}
+
+@media (max-width: 575.98px) {
+    .mod_exitticket-submit {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        background-color: var(--bs-body-bg);
+    }
+
+    /* Keyboard focus must not scroll a control to where the Submit bar covers it. */
+    html:has(.mod_exitticket-submit) {
+        scroll-padding-bottom: 5rem;
+    }
+}

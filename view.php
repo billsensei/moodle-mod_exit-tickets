@@ -22,31 +22,135 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_exitticket\local\question_types\question_type;
+use mod_exitticket\local\questions;
+use mod_exitticket\local\ticket;
+use mod_exitticket\output\ticket_page;
+
 require(__DIR__ . '/../../config.php');
 
 $id = required_param('id', PARAM_INT);
+$preview = optional_param('preview', 0, PARAM_BOOL);
+$submitted = optional_param('submitted', 0, PARAM_BOOL);
 
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'exitticket');
-require_login($course, true, $cm);
+// No automatic guest login: someone arriving from a QR code must reach the login page.
+require_login($course, false, $cm);
 $context = \core\context\module::instance($cm->id);
 require_capability('mod/exitticket:view', $context);
 
 $exitticket = $DB->get_record('exitticket', ['id' => $cm->instance], '*', MUST_EXIST);
+$canmanage = has_capability('moodle/course:manageactivities', $context);
+$preview = $preview && $canmanage;
+$dashboard = !$preview && ($canmanage || has_capability('mod/exitticket:viewreport', $context));
+$viewurl = new moodle_url('/mod/exitticket/view.php', ['id' => $cm->id]);
+$name = format_string($exitticket->name, true, ['context' => $context, 'escape' => false]);
 
-$PAGE->set_url('/mod/exitticket/view.php', ['id' => $cm->id]);
+$PAGE->set_url($viewurl);
 $PAGE->set_title(format_string($exitticket->name));
 $PAGE->set_heading(format_string($course->fullname));
+if (!$dashboard) {
+    // Students are on phones: no drawers, breadcrumbs or tabs.
+    $PAGE->set_pagelayout('embedded');
+    $PAGE->activityheader->disable();
+}
 
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
-echo $OUTPUT->header();
-if (has_capability('moodle/course:manageactivities', $context)) {
-    $count = count(\mod_exitticket\local\questions::all($exitticket->id));
-    echo html_writer::tag('p', get_string('questioncount', 'mod_exitticket', $count));
-    $url = new moodle_url('/mod/exitticket/edit_questions.php', ['id' => $cm->id]);
-    echo html_writer::link($url, get_string('editquestions', 'mod_exitticket'), ['class' => 'btn btn-primary mb-3']);
+$questions = questions::all($exitticket->id);
+$availability = ticket::availability($exitticket);
+
+if ($dashboard) {
+    echo $OUTPUT->header();
+    $status = [
+        ticket::OPEN => get_string('statusopen', 'mod_exitticket'),
+        ticket::NOT_YET_OPEN => get_string('notyetopen', 'mod_exitticket', userdate($exitticket->timeopen)),
+        ticket::CLOSED => get_string('closed', 'mod_exitticket', userdate($exitticket->timeclose)),
+    ][$availability];
+    echo html_writer::tag('p', $status);
+    echo html_writer::tag('p', get_string('questioncount', 'mod_exitticket', count($questions)));
+    if (!$questions) {
+        echo $OUTPUT->notification(get_string('noquestionswarning', 'mod_exitticket'), 'warning', false);
+    }
+    if ($canmanage) {
+        $url = new moodle_url('/mod/exitticket/edit_questions.php', ['id' => $cm->id]);
+        echo html_writer::link($url, get_string('editquestions', 'mod_exitticket'), ['class' => 'btn btn-primary me-2']);
+        if ($questions) {
+            $url = new moodle_url($viewurl, ['preview' => 1]);
+            echo html_writer::link($url, get_string('preview'), ['class' => 'btn btn-secondary']);
+        }
+    }
+    echo $OUTPUT->footer();
+    die();
 }
-// Students cannot answer yet in this version.
-echo $OUTPUT->notification(get_string('notready', 'mod_exitticket'), \core\output\notification::NOTIFY_INFO, false);
+
+$courseurl = course_get_url($course)->out(false);
+$message = function (string $text, string $title = '') use ($OUTPUT, $name, $courseurl): void {
+    echo $OUTPUT->header();
+    echo $OUTPUT->render_from_template('mod_exitticket/message', compact('name', 'title', 'text', 'courseurl'));
+    echo $OUTPUT->footer();
+    die();
+};
+
+$attempt = $preview ? null : ticket::get_attempt($exitticket->id, $USER->id);
+if ($attempt && $attempt->status === 'finished') {
+    if ($submitted) {
+        $message(get_string('thankyoutext', 'mod_exitticket'), get_string('thankyou', 'mod_exitticket'));
+    }
+    $message(get_string('alreadysubmitted', 'mod_exitticket'));
+}
+if (!$questions) {
+    $message(get_string('notready', 'mod_exitticket'));
+}
+if (!$preview) {
+    if ($availability === ticket::NOT_YET_OPEN) {
+        $message(get_string('notyetopen', 'mod_exitticket', userdate($exitticket->timeopen)));
+    }
+    if ($availability === ticket::CLOSED) {
+        $message(get_string('closed', 'mod_exitticket', userdate($exitticket->timeclose)));
+    }
+    if (!ticket::can_answer($context)) {
+        $message(get_string('cannotanswer', 'mod_exitticket'));
+    }
+    // Starts the timer on the first visit; a refresh finds the same attempt.
+    $attempt = ticket::start($exitticket->id, $USER->id);
+}
+
+$raw = [];
+$errors = [];
+$generalerror = '';
+if (!$preview && data_submitted() && optional_param('submitticket', 0, PARAM_BOOL)) {
+    foreach ($questions as $question) {
+        $raw[$question->id] = question_type::instance($question->qtype)->request_answer($question->id);
+    }
+    if (!confirm_sesskey()) {
+        // Keep what the student typed and ask them to press Submit again.
+        $generalerror = get_string('error:resubmit', 'mod_exitticket');
+        $errors[0] = $generalerror;
+    } else {
+        [$values, $errors] = ticket::check($questions, $raw);
+        if (!$errors) {
+            ticket::submit($attempt->id, $questions, $values);
+            redirect(new moodle_url($viewurl, ['submitted' => 1]));
+        }
+    }
+}
+
+$page = new ticket_page($context, $questions, $raw, $errors, [
+    'name' => $name,
+    'intro' => format_module_intro('exitticket', $exitticket, $cm->id),
+    'fullname' => fullname($USER),
+    'closes' => $exitticket->timeclose ? get_string('closeson', 'mod_exitticket', userdate($exitticket->timeclose)) : '',
+    'preview' => (bool) $preview,
+    'action' => $viewurl->out(false),
+    'sesskey' => sesskey(),
+    'courseurl' => $courseurl,
+    'generalerror' => $generalerror,
+]);
+
+echo $OUTPUT->header();
+$data = $page->export_for_template($OUTPUT);
+$data['haserrors'] = (bool) $errors;
+echo $OUTPUT->render_from_template('mod_exitticket/ticket', $data);
 echo $OUTPUT->footer();

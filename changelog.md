@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+
+- Students can answer the ticket on one page designed for phones, with images, audio and
+  video, and send it once. The time taken is recorded.
+- Messages for a ticket that is not open yet, closed, empty or already submitted.
+- Teachers can preview the student page.
+- Privacy API: students' answers can be exported and deleted.
+- Media uploads are limited to formats web browsers can show or play.
+
 ## 0.2.0 (2026-12-08)
 
 - Teachers can add, edit, reorder and delete up to five questions on a new "Edit questions" page.

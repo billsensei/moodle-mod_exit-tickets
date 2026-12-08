@@ -238,6 +238,14 @@ final class questions_test extends \advanced_testcase {
         $this->assertSame($fields, array_keys(question_type::instance($type)->validate_definition($data)));
     }
 
+    public function test_form_refuses_files_browsers_cannot_show(): void {
+        $form = new question_form(null, ['course' => $this->course, 'context' => $this->context, 'locked' => false]);
+        foreach (['clip.avi', 'scan.tif', 'song.wma'] as $filename) {
+            $data = (array) $this->formdata(['media' => $this->draft($filename), 'mediaalt' => 'Something']);
+            $this->assertSame(['media'], array_keys($form->validation($data, [])), $filename);
+        }
+    }
+
     public function test_form_requires_text_and_alt_text_for_images(): void {
         $form = new question_form(null, ['course' => $this->course, 'context' => $this->context, 'locked' => false]);
         $data = (array) $this->formdata(['media' => $this->draft('picture.jpg')]);

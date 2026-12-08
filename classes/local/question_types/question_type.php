@@ -25,7 +25,7 @@
 namespace mod_exitticket\local\question_types;
 
 /**
- * What one kind of question needs the teacher to define.
+ * What one kind of question needs the teacher to define, and how it is answered.
  */
 abstract class question_type {
     /** @var string[] The type names, in the order shown to teachers. */
@@ -77,6 +77,45 @@ abstract class question_type {
     public function definition_record(\stdClass $data): array {
         return ['options' => null, 'scalelow' => null, 'scalehigh' => null];
     }
+
+    /**
+     * Reads this question's raw answer from the submitted page.
+     *
+     * Raw because each type checks the value itself in clean_answer(), and PARAM_INT
+     * would turn nonsense into the valid choice 0.
+     *
+     * @param int $questionid The question id.
+     * @return mixed
+     */
+    public function request_answer(int $questionid): mixed {
+        return optional_param('q' . $questionid, null, PARAM_RAW);
+    }
+
+    /**
+     * Checks a raw answer.
+     *
+     * @param \stdClass $question A question record.
+     * @param mixed $raw The submitted value.
+     * @return array The clean value (null when not answered) and an error message or null.
+     */
+    abstract public function clean_answer(\stdClass $question, mixed $raw): array;
+
+    /**
+     * Turns a clean answer into database columns.
+     *
+     * @param mixed $value A value returned by clean_answer().
+     * @return array The answertext and answernum columns.
+     */
+    abstract public function answer_record(mixed $value): array;
+
+    /**
+     * Template data for the answer inputs, keeping what the student entered.
+     *
+     * @param \stdClass $question A question record.
+     * @param mixed $raw The submitted value, or null.
+     * @return array
+     */
+    abstract public function export_inputs(\stdClass $question, mixed $raw): array;
 
     /**
      * Turns the database columns back into form fields.

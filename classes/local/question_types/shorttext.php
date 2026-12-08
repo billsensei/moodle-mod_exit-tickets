@@ -28,4 +28,34 @@ namespace mod_exitticket\local\question_types;
  * A short written answer. Nothing extra to define.
  */
 class shorttext extends question_type {
+    /** @var int Longest answer, in characters. */
+    const MAX_LENGTH = 500;
+
+    #[\Override]
+    public function clean_answer(\stdClass $question, mixed $raw): array {
+        // Stored as plain text exactly as typed, and escaped wherever it is shown.
+        $text = is_string($raw) ? trim(str_replace("\r\n", "\n", $raw)) : '';
+        if ($text === '') {
+            return [null, null];
+        }
+        if (\core_text::strlen($text) > self::MAX_LENGTH) {
+            return [null, get_string('error:toolong', 'mod_exitticket', self::MAX_LENGTH)];
+        }
+        return [$text, null];
+    }
+
+    #[\Override]
+    public function answer_record(mixed $value): array {
+        return ['answertext' => $value, 'answernum' => null];
+    }
+
+    #[\Override]
+    public function export_inputs(\stdClass $question, mixed $raw): array {
+        return [
+            'istext' => true,
+            'inputname' => 'q' . $question->id,
+            'value' => is_string($raw) ? $raw : '',
+            'maxlength' => self::MAX_LENGTH,
+        ];
+    }
 }

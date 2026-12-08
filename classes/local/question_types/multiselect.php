@@ -28,4 +28,40 @@ namespace mod_exitticket\local\question_types;
  * Multiple choice with several answers. Defined the same way as single choice.
  */
 class multiselect extends multichoice {
+    #[\Override]
+    public function request_answer(int $questionid): mixed {
+        // Raw for the same reason as the parent: clean_answer() checks each value.
+        return optional_param_array('q' . $questionid, [], PARAM_RAW);
+    }
+
+    #[\Override]
+    public function clean_answer(\stdClass $question, mixed $raw): array {
+        $choices = $this->choices($question);
+        $values = [];
+        foreach ((array) ($raw ?? []) as $item) {
+            if (!$this->is_choice($item, $choices)) {
+                return [null, get_string('error:choose', 'mod_exitticket')];
+            }
+            $values[(int) $item] = (int) $item;
+        }
+        ksort($values);
+        return [$values ? array_values($values) : null, null];
+    }
+
+    #[\Override]
+    public function answer_record(mixed $value): array {
+        return ['answertext' => json_encode($value), 'answernum' => null];
+    }
+
+    #[\Override]
+    public function export_inputs(\stdClass $question, mixed $raw): array {
+        $data = parent::export_inputs($question, null);
+        foreach ($data['choices'] as &$choice) {
+            $choice['checked'] = in_array((string) $choice['value'], (array) ($raw ?? []), true);
+        }
+        $data['inputtype'] = 'checkbox';
+        $data['inputname'] .= '[]';
+        $data['severalhint'] = true;
+        return $data;
+    }
 }

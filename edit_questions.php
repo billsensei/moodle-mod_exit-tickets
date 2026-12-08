@@ -166,5 +166,6 @@ echo $OUTPUT->render_from_template('mod_exitticket/edit_questions', [
     'canadd' => count($rows) < questions::MAX,
     'max' => questions::MAX,
     'addurl' => (new moodle_url($listurl, ['action' => 'add']))->out(false),
+    'previewurl' => $rows ? (new moodle_url('/mod/exitticket/view.php', ['id' => $cm->id, 'preview' => 1]))->out(false) : '',
 ]);
 echo $OUTPUT->footer();

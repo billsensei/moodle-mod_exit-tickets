@@ -27,7 +27,22 @@ namespace mod_exitticket\local\question_types;
 /**
  * A scale from 1 to 5 with a label at each end.
  */
-class scale extends question_type {
+class scale extends choice_based {
+    #[\Override]
+    public function choices(\stdClass $question): array {
+        return [1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'];
+    }
+
+    #[\Override]
+    public function export_inputs(\stdClass $question, mixed $raw): array {
+        $data = parent::export_inputs($question, $raw);
+        $data['ischoice'] = false;
+        $data['isscale'] = true;
+        $data['scalelow'] = format_string($question->scalelow, true, ['escape' => false]);
+        $data['scalehigh'] = format_string($question->scalehigh, true, ['escape' => false]);
+        return $data;
+    }
+
     #[\Override]
     public function validate_definition(array $data): array {
         $errors = [];

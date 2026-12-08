@@ -27,5 +27,9 @@ namespace mod_exitticket\local\question_types;
 /**
  * A yes or no question. Nothing extra to define.
  */
-class yesno extends question_type {
+class yesno extends choice_based {
+    #[\Override]
+    public function choices(\stdClass $question): array {
+        return [1 => get_string('yes'), 0 => get_string('no')];
+    }
 }

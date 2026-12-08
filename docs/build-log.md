@@ -504,3 +504,425 @@ mod/exitticket/classes/local/question_types/shorttext.php
 mod/exitticket/classes/local/question_types/multichoice.php
 mod/exitticket/classes/privacy/provider.php
 ```
+
+## Phase 2: student ticket (2026-12-08)
+
+Version 2026120802, release 0.3.0. No database changes.
+
+### Choices and differences from the plan
+- The student form is a Mustache template with its own checking, not a `moodleform`: the card
+  layout, scale buttons, fieldsets and error list need markup a `moodleform` does not give.
+  So there is no `classes/form/answer_form.php`.
+- Layout `embedded`, chosen after measuring all three (see below).
+- The transcript is in a closed "Transcript" section, so it does not give away a listening answer.
+  The alt text or description is always visible.
+- A submission after the closing time is refused, with no grace period; the typed answers are lost.
+- Stored answers: option number (one answer), JSON list of option numbers (several), 1 to 5
+  (scale), 1 or 0 (yes/no), the text as typed (short text).
+- Privacy provider written now; media uploads limited to web formats.
+- `@moodlehq/design-system` is not installed here (and is a React library), so the page uses
+  Boost's Bootstrap classes and variables.
+
+### Not verified
+- Real phones (iPhone Safari, Android Chrome), actual audio or video playback, screen readers,
+  slow connections, dark mode (Boost 5.1 has none), Moodle 5.2 and 5.3.
+
+### Problems found and fixed
+- `questions::save()` failed outside the editing page: `EDITOR_UNLIMITED_FILES` undefined.
+- On a small screen the pinned Submit bar covered controls: added `scroll-padding-bottom`.
+- Invalid HTML in `media.mustache`; an `aria-describedby` pointing outside `question_text.mustache`.
+
+### Upgrade
+```
+$ php admin/cli/upgrade.php --non-interactive; php admin/cli/check_database_schema.php
+-->mod_exitticket
+++ Success (0.08 seconds) ++
+== Setting new default values ==
+Command line upgrade from 5.1.10 (Build: 20261207) (2025100610) to 5.1.10 (Build: 20261207) (2025100610) completed successfully.
+exit 0
+Database structure is ok.
+```
+
+### PHPUnit
+```
+$ vendor/bin/phpunit --testsuite mod_exitticket_testsuite
+.................................                                 33 / 33 (100%)
+
+Time: 00:27.192, Memory: 97.00 MB
+
+OK (33 tests, 93 assertions)
+```
+
+```
+$ vendor/bin/phpunit --filter test_table_coverage public/privacy/tests/privacy/provider_test.php
+Time: 00:02.297, Memory: 84.50 MB
+
+OK, but there were issues!
+Tests: 471, Assertions: 84, PHPUnit Deprecations: 5.
+```
+
+### Behat
+```
+$ vendor/bin/behat --config ~/test/behat_dataroot_51/behatrun/behat/behat.yml --tags=@mod_exitticket
+Moodle 5.1.10 (Build: 20261207)
+Php: 8.4.26, mariadb: 11.8.6, OS: Linux 6.12.118+deb13-amd64 x86_64
+Run optional tests:
+- Accessibility: Yes
+- SCSS deprecations: No
+- Icon deprecations: Yes
+Server OS "Linux", Browser: "chrome"
+Started at 08-12-2026, 21:16
+...................................................................... 70
+...................................................................... 140
+......
+
+10 scenarios (10 passed)
+146 steps (146 passed)
+2m31.64s (80.04Mb)
+```
+
+### Emulated phones (headless Chromium, touch, 360 and 320 px)
+"Under the Submit bar" lists focus stops where the video player was partly covered: at most
+39 of 240 px at 360 px and 14 of 215 px at 320 px.
+
+```
+360 logged out lands on: /login/index.php
+360 after login: /mod/exitticket/view.php?id=2
+{
+ "failedshown": 0,
+ "media": [
+  "AUDIO 326px preload=metadata autoplay=false error=false",
+  "VIDEO 320px preload=metadata autoplay=false error=false",
+  "IMG 320px preload=null autoplay=false error=false"
+ ],
+ "overflowing": [],
+ "pagewidth": 360,
+ "scale": {
+  "height": 54,
+  "onerow": true,
+  "width": 62
+ },
+ "smalltargets": [],
+ "submitfullwidth": 344,
+ "submitpinned": true,
+ "targets": 15,
+ "textareasize": "16px",
+ "textsize": "16px",
+ "viewport": 360
+}
+360 tabbed controls: 36 under the Submit bar: ['VIDEO ', 'VIDEO ', 'VIDEO ', 'VIDEO ', 'VIDEO ']
+360 200% text: page width 360 overflowing [] scale {'height': 106, 'onerow': True, 'width': 52}
+360 messages after breaking all three files: 3
+320 logged out lands on: /login/index.php
+320 after login: /mod/exitticket/view.php?id=2
+{
+ "failedshown": 0,
+ "media": [
+  "AUDIO 286px preload=metadata autoplay=false error=false",
+  "VIDEO 286px preload=metadata autoplay=false error=false",
+  "IMG 286px preload=null autoplay=false error=false"
+ ],
+ "overflowing": [],
+ "pagewidth": 320,
+ "scale": {
+  "height": 54,
+  "onerow": true,
+  "width": 54
+ },
+ "smalltargets": [],
+ "submitfullwidth": 304,
+ "submitpinned": true,
+ "targets": 15,
+ "textareasize": "16px",
+ "textsize": "16px",
+ "viewport": 320
+}
+320 tabbed controls: 36 under the Submit bar: ['VIDEO ', 'VIDEO ', 'VIDEO ', 'VIDEO ', 'VIDEO ']
+320 200% text: page width 320 overflowing [] scale {'height': 106, 'onerow': True, 'width': 44}
+320 messages after breaking all three files: 3
+```
+
+### Page layouts at 360 px
+```
+popup     ticket starts  61 px down, content width 320, page width 360, small targets 0, submit pinned True
+incourse  ticket starts 218 px down, content width 328, page width 360, small targets 0, submit pinned True
+embedded  ticket starts   1 px down, content width 344, page width 360, small targets 0, submit pinned True
+after submit: Today's exit ticket | Thank you | Your answers have been sent. | Back to the course
+```
+
+### A real submission (timer ran from the first visit, across reloads)
+```
++----------+------------+------------+----------+
+| status   | timestart  | timefinish | duration |
++----------+------------+------------+----------+
+| finished | 1796735540 | 1796735663 |      123 |
++----------+------------+------------+----------+
++------------+-----------+--------------+
+| questionid | answernum | answertext   |
++------------+-----------+--------------+
+|          1 |         0 | NULL         |
+|          2 |         1 | NULL         |
+|          3 |         1 | NULL         |
+|          5 |      NULL | [0]          |
+|          6 |      NULL | 長い母音     |
++------------+-----------+--------------+
+```
+
+### Out-of-date security key
+```
+asks to press Submit again: True
+typed text kept: True
+```
+
+### Static checks
+`phpcs` and `mustache` failed on the first run, below, and passed after the fixes.
+PHPMD's notes are unused parameters in overridable or interface methods.
+
+```
+=== moodle-plugin-ci phplint
+ RUN  PHP Lint on mod_exitticket
+PHP 8.4.26 | 10 parallel jobs
+...........................                                  27/27 (100%)
+
+Checked 27 files in 0.6 seconds
+No syntax error found
+exit 0
+=== moodle-plugin-ci phpcs --max-warnings 0
+ RUN  Moodle CodeSniffer standard on mod_exitticket
+.....W..................... 27 / 27 (100%)
+
+FILE: /home/bill/test/moodle-5.1/public/mod/exitticket/tests/ticket_test.php
+--------------------------------------------------------------------------------------------------------
+FOUND 0 ERRORS AND 1 WARNING AFFECTING 1 LINE
+--------------------------------------------------------------------------------------------------------
+ 130 | WARNING | Line exceeds 132 characters; contains 139 characters (moodle.Files.LineLength.TooLong)
+--------------------------------------------------------------------------------------------------------
+
+Time: 674ms; Memory: 12MB
+
+exit 1
+=== moodle-plugin-ci phpmd
+ RUN  PHP Mess Detector on mod_exitticket
+
+FILE: public/mod/exitticket/classes/local/question_types/question_type.php
+FOUND 0 ERRORS AND 3 VIOLATIONS
+ ===== =========== ============================================== 
+  67    VIOLATION   Avoid unused parameters such as '$data'.      
+  77    VIOLATION   Avoid unused parameters such as '$data'.      
+  126   VIOLATION   Avoid unused parameters such as '$question'.  
+ ===== =========== ============================================== 
+
+FILE: public/mod/exitticket/classes/output/ticket_page.php
+FOUND 0 ERRORS AND 1 VIOLATIONS
+ ==== =========== ============================================ 
+  60   VIOLATION   Avoid unused parameters such as '$output'.  
+ ==== =========== ============================================ 
+
+exit 0
+=== moodle-plugin-ci savepoints
+ RUN  Check upgrade savepoints on mod_exitticket
+  - /home/bill/test/moodle-5.1/public/mod/exitticket/db/upgrade.php: 
+    + found 1 matching 'if' blocks and 'savepoint' calls
+    + versions in upgrade blocks properly ordered
+    + versions in savepoint calls properly matching upgrade blocks
+exit 0
+=== moodle-plugin-ci validate
+ RUN  Validating mod_exitticket
+> Found required file: version.php
+> Found required file: lang/en/exitticket.php
+> Found required file: lib.php
+> Found required file: mod_form.php
+> Found required file: view.php
+> Found required file: index.php
+> Found required file: db/install.xml
+> Found required file: db/access.php
+> In lib.php, found function exitticket_add_instance
+> In lib.php, found function exitticket_update_instance
+> In db/upgrade.php, found function xmldb_exitticket_upgrade
+> In lang/en/exitticket.php, found language modulename OR pluginname
+> In lang/en/exitticket.php, found language exitticket:addinstance
+> In db/access.php, found capability mod/exitticket:addinstance
+> In db/install.xml, found table exitticket
+> In db/install.xml, found table prefixes exitticket OR mod_exitticket
+> In tests/behat/edit_questions.feature, found Behat tag @mod
+> In tests/behat/edit_questions.feature, found Behat tag @mod_exitticket
+> In tests/behat/answer_ticket.feature, found Behat tag @mod
+> In tests/behat/answer_ticket.feature, found Behat tag @mod_exitticket
+> In tests/behat/add_exitticket.feature, found Behat tag @mod
+> In tests/behat/add_exitticket.feature, found Behat tag @mod_exitticket
+exit 0
+=== moodle-plugin-ci mustache
+ RUN  Mustache Lint on mod_exitticket
+
+INFO: ESLint did not run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/ticket.mustache - INFO: ESLint did not run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/ticket.mustache - OK: Mustache rendered html succesfully
+
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/media.mustache - WARNING: HTML Validation error, line 9: Element “details” not allowed as child of element “figure” in this context. (Suppressing further errors from this subtree.) (>        <details>     )
+INFO: ESLint did run
+
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/message.mustache - OK: Mustache rendered html succesfully
+
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/edit_questions.mustache - OK: Mustache rendered html succesfully
+
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_scale.mustache - OK: Mustache rendered html succesfully
+
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_text.mustache - WARNING: HTML Validation error, line 4: The “aria-describedby” attribute must point to an element in the same document. ()</label><textarea class="form-control" id="mod_exitticket-input1" name="q1" rows="4" maxlength="500"    aria-describedby="mod_exitticket-text1 mod_exitticket-limit1"></text)
+INFO: ESLint did run
+
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_choice.mustache - OK: Mustache rendered html succesfully
+exit 1
+=== moodle-plugin-ci grunt
+ RUN  Grunt on mod_exitticket
+>> Running tasks for component directory public/mod/exitticket
+
+Running "ignorefiles" task
+
+Running "eslint:amd" (eslint) task
+Browserslist: caniuse-lite is outdated. Please run:
+  npx browserslist@latest --update-db
+  Why you should do it regularly: https://github.com/browserslist/browserslist#browsers-data-updating
+
+Running "rollup:dist" (rollup) task
+
+Done.
+Running "gherkinlint" task
+
+Done.
+>> Running tasks for component directory public/mod/exitticket
+
+Running "stylelint:css" (stylelint) task
+>> Linted 1 files without errors
+
+Done.
+exit 0
+=== eslint
+Browserslist: caniuse-lite is outdated. Please run:
+  npx browserslist@latest --update-db
+  Why you should do it regularly: https://github.com/browserslist/browserslist#browsers-data-updating
+exit 0
+=== stylelint
+(only the tool's own deprecation notices)
+exit 0
+
+=== moodlecheck (run directly after a cache purge)
+mod/exitticket/view.php
+mod/exitticket/tests/generator/behat_mod_exitticket_generator.php
+mod/exitticket/tests/generator/lib.php
+mod/exitticket/tests/questions_test.php
+mod/exitticket/tests/lib_test.php
+mod/exitticket/tests/ticket_test.php
+mod/exitticket/tests/privacy/provider_test.php
+mod/exitticket/mod_form.php
+mod/exitticket/lang/en/exitticket.php
+mod/exitticket/edit_questions.php
+mod/exitticket/version.php
+mod/exitticket/db/access.php
+mod/exitticket/db/upgrade.php
+mod/exitticket/index.php
+mod/exitticket/lib.php
+mod/exitticket/classes/form/question_form.php
+mod/exitticket/classes/output/ticket_page.php
+mod/exitticket/classes/local/ticket.php
+mod/exitticket/classes/local/questions.php
+mod/exitticket/classes/local/question_types/yesno.php
+mod/exitticket/classes/local/question_types/question_type.php
+mod/exitticket/classes/local/question_types/multiselect.php
+mod/exitticket/classes/local/question_types/scale.php
+mod/exitticket/classes/local/question_types/choice_based.php
+mod/exitticket/classes/local/question_types/shorttext.php
+mod/exitticket/classes/local/question_types/multichoice.php
+mod/exitticket/classes/privacy/provider.php
+exit 0
+```
+
+After the fixes:
+
+```
+=== phpcs
+ RUN  Moodle CodeSniffer standard on mod_exitticket
+........................... 27 / 27 (100%)
+
+
+Time: 634ms; Memory: 12MB
+
+exit 0
+=== mustache
+ RUN  Mustache Lint on mod_exitticket
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did not run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/ticket.mustache - INFO: ESLint did not run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/ticket.mustache - OK: Mustache rendered html succesfully
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/media.mustache - OK: Mustache rendered html succesfully
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/message.mustache - OK: Mustache rendered html succesfully
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/edit_questions.mustache - OK: Mustache rendered html succesfully
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_scale.mustache - OK: Mustache rendered html succesfully
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_text.mustache - OK: Mustache rendered html succesfully
+
+Deprecated: cli_input(): Implicitly marking parameter $options as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 55
+
+Deprecated: cli_get_params(): Implicitly marking parameter $shortmapping as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/moodlehq/moodle-local_ci/phplib/clilib.php on line 81
+
+Deprecated: Mustache_Engine::loadSource(): Implicitly marking parameter $cache as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Engine.php on line 727
+
+Deprecated: Mustache_Parser::buildTree(): Implicitly marking parameter $parent as nullable is deprecated, the explicit nullable type must be used instead in /home/bill/test/moodle-plugin-ci/vendor/mustache/mustache/src/Mustache/Parser.php on line 73
+INFO: ESLint did run
+/home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_choice.mustache - OK: Mustache rendered html succesfully
+exit 0
+```

@@ -134,7 +134,11 @@ class question_form extends \moodleform {
             'id',
             false
         );
+        $filetypes = new \core_form\filetypes_util();
         foreach ($drafts as $file) {
+            if (!$filetypes->is_allowed_file_type($file->get_filename(), questions::MEDIA_TYPES)) {
+                $errors['media'] = get_string('error:filetype', 'mod_exitticket');
+            }
             if (str_starts_with($file->get_mimetype(), 'image/') && trim($data['mediaalt'] ?? '') === '') {
                 $errors['mediaalt'] = get_string('error:altrequired', 'mod_exitticket');
             }
