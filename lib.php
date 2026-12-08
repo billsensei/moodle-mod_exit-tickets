@@ -132,7 +132,7 @@ function exitticket_pluginfile($course, $cm, $context, $filearea, $args, $forced
 }
 
 /**
- * Adds "Edit questions" to the activity menu.
+ * Adds "Edit questions" and "Show QR code" to the activity menu.
  *
  * @param settings_navigation $settings The settings navigation.
  * @param navigation_node $node The activity's node.
@@ -146,6 +146,15 @@ function exitticket_extend_settings_navigation(settings_navigation $settings, na
             navigation_node::TYPE_SETTING,
             null,
             'mod_exitticket_editquestions'
+        );
+    }
+    if (has_capability('mod/exitticket:viewreport', $cm->context)) {
+        $node->add(
+            get_string('showqr', 'mod_exitticket'),
+            new moodle_url('/mod/exitticket/qr.php', ['id' => $cm->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'mod_exitticket_qr'
         );
     }
 }

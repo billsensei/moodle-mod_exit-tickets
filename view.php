@@ -22,6 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_exitticket\local\participation;
 use mod_exitticket\local\question_types\question_type;
 use mod_exitticket\local\questions;
 use mod_exitticket\local\ticket;
@@ -42,7 +43,8 @@ require_capability('mod/exitticket:view', $context);
 $exitticket = $DB->get_record('exitticket', ['id' => $cm->instance], '*', MUST_EXIST);
 $canmanage = has_capability('moodle/course:manageactivities', $context);
 $preview = $preview && $canmanage;
-$dashboard = !$preview && ($canmanage || has_capability('mod/exitticket:viewreport', $context));
+$canviewreport = has_capability('mod/exitticket:viewreport', $context);
+$dashboard = !$preview && ($canmanage || $canviewreport);
 $viewurl = new moodle_url('/mod/exitticket/view.php', ['id' => $cm->id]);
 $name = format_string($exitticket->name, true, ['context' => $context, 'escape' => false]);
 
@@ -62,6 +64,8 @@ $questions = questions::all($exitticket->id);
 $availability = ticket::availability($exitticket);
 
 if ($dashboard) {
+    // Read before output, because it also saves a change of group.
+    $count = $canviewreport ? participation::count($cm) : null;
     echo $OUTPUT->header();
     $status = [
         ticket::OPEN => get_string('statusopen', 'mod_exitticket'),
@@ -73,9 +77,17 @@ if ($dashboard) {
     if (!$questions) {
         echo $OUTPUT->notification(get_string('noquestionswarning', 'mod_exitticket'), 'warning', false);
     }
+    if ($canviewreport) {
+        groups_print_activity_menu($cm, $viewurl);
+        echo html_writer::tag('p', $count
+            ? get_string('submittedcount', 'mod_exitticket', $count)
+            : get_string('nogroup', 'mod_exitticket'));
+        $url = new moodle_url('/mod/exitticket/qr.php', ['id' => $cm->id]);
+        echo html_writer::link($url, get_string('showqr', 'mod_exitticket'), ['class' => 'btn btn-primary me-2']);
+    }
     if ($canmanage) {
         $url = new moodle_url('/mod/exitticket/edit_questions.php', ['id' => $cm->id]);
-        echo html_writer::link($url, get_string('editquestions', 'mod_exitticket'), ['class' => 'btn btn-primary me-2']);
+        echo html_writer::link($url, get_string('editquestions', 'mod_exitticket'), ['class' => 'btn btn-secondary me-2']);
         if ($questions) {
             $url = new moodle_url($viewurl, ['preview' => 1]);
             echo html_writer::link($url, get_string('preview'), ['class' => 'btn btn-secondary']);

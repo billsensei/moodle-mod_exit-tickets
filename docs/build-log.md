@@ -926,3 +926,45 @@ INFO: ESLint did run
 /home/bill/test/moodle-5.1/public/mod/exitticket/templates/question_choice.mustache - OK: Mustache rendered html succesfully
 exit 0
 ```
+
+## Phase 3: QR page (2026-12-09, 0.4.0)
+
+Choices: an "Update count" link rather than polling (the plan allows either, no web service
+needed); core's `core/copy_to_clipboard` instead of the planned `copy_link.js`; `amd/src/qr.js`
+only shows the Copy and Print buttons and prints.
+
+### Checks
+```
+$ php admin/cli/upgrade.php --non-interactive
+-->mod_exitticket ++ Success (0.08 seconds) ++
+$ vendor/bin/phpunit --testsuite mod_exitticket_testsuite
+OK (37 tests, 102 assertions)
+$ vendor/bin/phpunit public/mod/exitticket/tests/qr_test.php      # 15 times
+     15 OK (2 tests, 6 assertions)
+$ vendor/bin/phpunit --filter test_table_coverage public/privacy/tests/privacy/provider_test.php
+Tests: 471, Assertions: 84, PHPUnit Deprecations: 5.
+$ vendor/bin/behat ... --tags=@mod_exitticket     # ~/test/behat-logs/exitticket-phase3.log
+13 scenarios (13 passed)
+182 steps (182 passed)
+```
+moodle-plugin-ci phplint, phpcs (0 warnings), savepoints, validate, mustache and grunt: exit 0.
+phpmd: exit 0, same unused-parameter notes as before. local_moodlecheck: no findings.
+First grunt run failed (`min()` in CSS) and the first qr test was flaky; both in learn.md.
+phpmd, savepoints, validate and mustache ran before those two fixes, which touched only
+`styles.css`, `classes/local/qr.php` and its test.
+
+### QR decode (demo site, headless Chromium screenshots decoded with zxing-cpp)
+Encoded URL: `http://localhost:8004/mod/exitticket/view.php?id=2`
+```
+1920x1080  QR 702px  decoded: matches   (printout to A4: 1 page, decoded: matches)
+1280x720   QR 468px  decoded: matches
+1024x768   QR 499px  decoded: matches
+360x740    QR 324px  decoded: matches
+student on qr.php: "Sorry, but you do not currently have permissions to do that"
+decoded URL, logged out -> /login/index.php; after login -> /mod/exitticket/view.php?id=2
+```
+
+### Not verified
+- Scanning with a real phone camera from a projector or paper (the phase's "Done when"):
+  the test site's address is `localhost`, which a phone cannot reach.
+- Moodle 5.2 and 5.3.

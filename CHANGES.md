@@ -1,8 +1,5 @@
-# Changes in 0.3.0
+# Changes in 0.4.0
 
-- Students can answer the ticket on one page designed for phones, with images, audio and
-  video, and send it once. The time taken is recorded.
-- Messages for a ticket that is not open yet, closed, empty or already submitted.
-- Teachers can preview the student page.
-- Privacy API: students' answers can be exported and deleted.
-- Media uploads are limited to formats web browsers can show or play.
+- A QR code page to project at the end of class, with the ticket's address, a count of
+  students who have submitted, and Copy link and Print buttons.
+- The teacher's page shows the submitted count. Both counts follow the activity's group setting.

@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_exitticket/qr
+
+    The projected QR code page.
+
+    Example context (json):
+    {
+        "name": "Today's exit ticket",
+        "qr": "<svg viewBox='0 0 1 1' role='img' aria-label='QR code'></svg>",
+        "url": "https://example.com/mod/exitticket/view.php?id=2",
+        "warnings": ["This exit ticket is closed."],
+        "groupmenu": "",
+        "count": "3 of 20 students submitted",
+        "refreshurl": "#",
+        "backurl": "#"
+    }
+}}
+<div class="mod_exitticket-qrpage">
+    <h2>{{name}}</h2>
+    {{#warnings}}
+    <div class="alert alert-warning mod_exitticket-noprint">{{.}}</div>
+    {{/warnings}}
+    <p class="h4">{{#str}} scantoanswer, mod_exitticket {{/str}}</p>
+    {{{qr}}}
+    <p class="mod_exitticket-url" id="mod_exitticket-url">{{url}}</p>
+    <div class="mod_exitticket-noprint">
+        {{{groupmenu}}}
+        <p class="h4">{{count}}</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-secondary" href="{{refreshurl}}">{{#str}} updatecount, mod_exitticket {{/str}}</a>
+            <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
+                    data-clipboard-target="#mod_exitticket-url" hidden>{{#str}} copylink, mod_exitticket {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-region="mod_exitticket-print" hidden>{{#str}} print, mod_exitticket {{/str}}</button>
+            <a class="btn btn-link" href="{{backurl}}">{{#str}} backtoticket, mod_exitticket {{/str}}</a>
+        </div>
+    </div>
+</div>

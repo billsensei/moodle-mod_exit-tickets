@@ -62,3 +62,11 @@ Paths are under `public/`. 5.2 and 5.3 still need checking for anything used.
 - `lib/filestorage/file_storage.php`, `mimetype()`: the type comes from the file extension;
   the content is inspected only for unknown extensions.
 - `lib/classes/output/core_renderer.php`: an error page answering a range request uses status 407.
+
+## Found in Phase 3
+- `lib/tcpdf/include/barcodes/qrcode.php`: `QR_FIND_FROM_RANDOM = 2`, so `core_qrcode` gives a
+  different (valid) pattern from call to call.
+- `core_qrcode::getBarcodeSVGcode()` has no `viewBox` and no white border; `mod_exitticket\local\qr`
+  draws its own SVG from `getBarcodeArray()`.
+- `lib/amd/src/copy_to_clipboard.js`: importing it is enough; it works on `data-action="copytoclipboard"`
+  and falls back to `execCommand` on plain http.

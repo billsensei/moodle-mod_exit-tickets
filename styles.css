@@ -136,3 +136,35 @@
         scroll-padding-bottom: 5rem;
     }
 }
+
+/* The projected QR code: as large as fits with its address and buttons. */
+.mod_exitticket-qrpage {
+    padding: 0.5rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.mod_exitticket-qr {
+    display: block;
+    width: 90vw;
+    max-width: 65vh;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+.mod_exitticket-url {
+    margin: 0.5rem 0;
+    font-size: 1.25rem;
+}
+
+@media print {
+    .mod_exitticket-noprint {
+        display: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .mod_exitticket-qr {
+        width: 14cm;
+        max-width: 100%;
+    }
+}
