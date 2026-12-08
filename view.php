@@ -41,5 +41,12 @@ $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
 echo $OUTPUT->header();
+if (has_capability('moodle/course:manageactivities', $context)) {
+    $count = count(\mod_exitticket\local\questions::all($exitticket->id));
+    echo html_writer::tag('p', get_string('questioncount', 'mod_exitticket', $count));
+    $url = new moodle_url('/mod/exitticket/edit_questions.php', ['id' => $cm->id]);
+    echo html_writer::link($url, get_string('editquestions', 'mod_exitticket'), ['class' => 'btn btn-primary mb-3']);
+}
+// Students cannot answer yet in this version.
 echo $OUTPUT->notification(get_string('notready', 'mod_exitticket'), \core\output\notification::NOTIFY_INFO, false);
 echo $OUTPUT->footer();

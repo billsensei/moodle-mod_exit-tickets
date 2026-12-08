@@ -57,3 +57,8 @@ Paths are under `public/`. 5.2 and 5.3 still need checking for anything used.
   `secondary_extend` is dispatched from `lib/classes/navigation/views/secondary.php`.
 - Activity menu entries still use `<modname>_extend_settings_navigation()` (see `mod/choice/lib.php`).
 - Registration format: `mod/subsection/db/hooks.php`. Nothing here needs a hook yet.
+
+## Found in Phase 1
+- `lib/filestorage/file_storage.php`, `mimetype()`: the type comes from the file extension;
+  the content is inspected only for unknown extensions.
+- `lib/classes/output/core_renderer.php`: an error page answering a range request uses status 407.

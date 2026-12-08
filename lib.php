@@ -82,6 +82,70 @@ function exitticket_delete_instance($id) {
     if (!$DB->record_exists('exitticket', ['id' => $id])) {
         return false;
     }
+    // Core removes the files when it deletes the activity's context.
+    $DB->delete_records_select(
+        'exitticket_answer',
+        'attemptid IN (SELECT id FROM {exitticket_attempt} WHERE exitticketid = ?)',
+        [$id]
+    );
+    $DB->delete_records('exitticket_attempt', ['exitticketid' => $id]);
+    $DB->delete_records('exitticket_question', ['exitticketid' => $id]);
     $DB->delete_records('exitticket', ['id' => $id]);
     return true;
+}
+
+/**
+ * Serves the files attached to questions.
+ *
+ * @param stdClass $course The course.
+ * @param stdClass $cm The course module.
+ * @param context $context The context of the file.
+ * @param string $filearea questiontext or questionmedia.
+ * @param array $args Question id, folders and file name.
+ * @param bool $forcedownload Whether to download instead of showing.
+ * @param array $options Options for send_stored_file().
+ * @return bool False if the file cannot be served; otherwise it is sent and the script ends.
+ */
+function exitticket_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $DB;
+
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['questiontext', 'questionmedia'], true)) {
+        return false;
+    }
+    require_login($course, true, $cm);
+    if (!has_capability('mod/exitticket:view', $context)) {
+        return false;
+    }
+
+    $questionid = (int) array_shift($args);
+    if (!$DB->record_exists('exitticket_question', ['id' => $questionid, 'exitticketid' => $cm->instance])) {
+        return false;
+    }
+    $filename = array_pop($args);
+    $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+    $file = get_file_storage()->get_file($context->id, 'mod_exitticket', $filearea, $questionid, $filepath, $filename);
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+
+    send_stored_file($file, null, 0, $forcedownload, $options);
+}
+
+/**
+ * Adds "Edit questions" to the activity menu.
+ *
+ * @param settings_navigation $settings The settings navigation.
+ * @param navigation_node $node The activity's node.
+ */
+function exitticket_extend_settings_navigation(settings_navigation $settings, navigation_node $node) {
+    $cm = $settings->get_page()->cm;
+    if (has_capability('moodle/course:manageactivities', $cm->context)) {
+        $node->add(
+            get_string('editquestions', 'mod_exitticket'),
+            new moodle_url('/mod/exitticket/edit_questions.php', ['id' => $cm->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'mod_exitticket_editquestions'
+        );
+    }
 }

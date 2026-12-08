@@ -43,7 +43,26 @@ class mod_exitticket_mod_form extends moodleform_mod {
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $this->standard_intro_elements();
 
+        $mform->addElement('header', 'availabilityhdr', get_string('availability'));
+        $mform->addElement('date_time_selector', 'timeopen', get_string('timeopen', 'mod_exitticket'), ['optional' => true]);
+        $mform->addElement('date_time_selector', 'timeclose', get_string('timeclose', 'mod_exitticket'), ['optional' => true]);
+
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
+    }
+
+    /**
+     * Checks that the closing time is after the opening time.
+     *
+     * @param array $data Submitted data.
+     * @param array $files Submitted files.
+     * @return array Errors by field name.
+     */
+    public function validation($data, $files) {
+        $errors = parent::validation($data, $files);
+        if (!empty($data['timeopen']) && !empty($data['timeclose']) && $data['timeclose'] <= $data['timeopen']) {
+            $errors['timeclose'] = get_string('error:closebeforeopen', 'mod_exitticket');
+        }
+        return $errors;
     }
 }
