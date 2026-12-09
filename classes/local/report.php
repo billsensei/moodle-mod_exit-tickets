@@ -276,8 +276,9 @@ class report {
 
         $time = fn($stamp) => $stamp ? userdate($stamp, '%Y-%m-%d %H:%M:%S', 99, false, false) : '';
         $data = [];
+        $viewfullnames = has_capability('moodle/site:viewfullnames', $context);
         foreach ($rows as $row) {
-            $record = [fullname($row, has_capability('moodle/site:viewfullnames', $context))];
+            $record = [fullname($row, $viewfullnames)];
             foreach ($identity as $field) {
                 $record[] = (string) $row->$field;
             }
