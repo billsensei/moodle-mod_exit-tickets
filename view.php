@@ -55,6 +55,10 @@ if (!$dashboard) {
     // Students are on phones: no drawers, breadcrumbs or tabs.
     $PAGE->set_pagelayout('embedded');
     $PAGE->activityheader->disable();
+    // Moodle 5.3's course navigation footer would cover the Submit button.
+    if (method_exists($PAGE, 'set_show_navigation_footer')) {
+        $PAGE->set_show_navigation_footer(false);
+    }
 }
 
 $event = \mod_exitticket\event\course_module_viewed::create(['context' => $context, 'objectid' => $exitticket->id]);

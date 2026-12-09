@@ -50,6 +50,8 @@ Feature: Answer an Exit Ticket
   Scenario: Answer on a phone-sized screen
     Given I change viewport size to "320x640"
     And I am on the "Ticket 1" "exitticket activity" page logged in as "student1"
+    # Moodle 5.3 puts a course navigation footer on activity pages, which would cover Submit.
+    And ".course-linear-navigation-footer-content" "css_element" should not exist
     And I hover "sheep" "radio"
     And I click on "sheep" "radio"
     And I hover "speaking" "checkbox"

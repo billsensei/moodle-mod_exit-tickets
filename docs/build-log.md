@@ -1063,3 +1063,58 @@ Hiding was simulated by overriding `document.visibilityState`.
 - Active time on a real phone (screen lock, switching apps).
 - Screen reader, keyboard-only and 200% zoom checks of the teacher pages.
 - Moodle 5.2 and 5.3.
+
+## Phase 6: tests and quality (2026-12-09, 0.7.0)
+
+### New test site
+`~/test/moodle-5.3`: shallow clone of `MOODLE_503_STABLE`, 5.3.2+ (Build: 20261208), PHP 8.4.26,
+MariaDB 11.8.6. The `moodle` database user cannot create databases, so the site shares the
+`moodle` database with its own prefixes (`et3_`, `et3p_`, `et3b_`). Data folders
+`moodledata_53`, `phpunit_dataroot_53`, `behat_dataroot_53`; address `http://localhost:8005`.
+Behat runs on port 8001, so run 5.1 and 5.3 one at a time.
+
+### Tests added
+- `lib_test`: an enrolled student is given a question's media and text files (the sending itself
+  closes PHPUnit's output buffers, so the lookup was split out as `exitticket_get_question_file()`
+  and tested; the real download is in the HTTP check below).
+- `generator_test`: activity, questions with sort order, attempts.
+- Behat: dark mode accessibility scenario (5.3 only; the settings do nothing on 5.1); a check
+  that no course navigation footer is on the ticket or QR page.
+- `course_delete_module()` is deprecated from 5.2, so two tests use `formatactions` when it exists.
+
+### Found by looking at the page, then fixed
+On 5.3 the course navigation footer ("Next") was drawn over the pinned Submit button on a
+phone-sized screen (`elementFromPoint` on the button returned the footer). 5.1 does not have it.
+`view.php` and `qr.php` now call `set_show_navigation_footer(false) ` when it exists. The new Behat
+check failed with the old files and passes with the new ones. A first version of the check, on
+`body.hasstickyfooter`, passed even without the fix and was replaced.
+
+### Checks (both sites, final code)
+```
+                         5.1.10                    5.3.2+
+PHPUnit                  OK (48 tests, 176 asserts)  OK (48 tests, 176 asserts)
+core privacy coverage    OK (474 tests)            OK (474 tests)
+Behat @mod_exitticket    22 scenarios, 345 steps   22 scenarios, 345 steps, all passed
+phplint, phpcs 0 warnings, phpmd, savepoints, validate, mustache, grunt   exit 0 on both
+local_moodlecheck        no findings               no findings
+```
+Logs: `~/test/behat-logs/exitticket-phase6-5.1.log`, `...-5.3.log`; the rest in `~/test/logs/`.
+
+### Emulated manual checks (headless Chromium, 360 px, touch, 5.3 demo ticket)
+```
+dark mode: data-bs-theme=dark on the ticket, QR page and both report tabs; no sideways scroll
+Moodle accessibility check passes on the student and teacher pages in dark mode (Behat)
+200% text: no element past the screen edge; Submit still reachable
+QR code stays black on white in dark mode
+enrolled student downloads: sound.mp3 200 whole / 206 range, clip.mp4 200 / 206, picture.jpg 200 / 206
+slow connection (400 ms, 50 kB/s, empty cache): first visit 36.5 s, first paint 11.0 s, 1648 kB
+  of which this plugin 38 kB (the demo media); the rest is Moodle's own scripts and styles,
+  sent uncompressed by PHP's built-in server. Second visit 1.4 s from cache.
+```
+
+### Not verified
+- Real iPhone Safari and Android Chrome; a real screen reader; keyboard use of the teacher pages.
+- A real server with compression on a slow connection.
+- Moodle 5.2 (inside the supported range, not tested).
+- GitHub CI: the repository has no remote, so no workflow has run. Local checks can pass what CI
+  rejects (see CLAUDE.md).

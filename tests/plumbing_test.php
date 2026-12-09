@@ -149,7 +149,12 @@ final class plumbing_test extends \advanced_testcase {
         $types = $DB->get_records_menu('event', $conditions, 'eventtype', 'eventtype, type');
         $this->assertEquals(['open' => CALENDAR_EVENT_TYPE_ACTION], $types);
 
-        course_delete_module($exitticket->cmid);
+        if (method_exists(\core_courseformat\local\cmactions::class, 'delete')) {
+            \core_courseformat\formatactions::cm($exitticket->course)->delete($exitticket->cmid);
+        } else {
+            // Moodle 5.1 has only the global function.
+            course_delete_module($exitticket->cmid);
+        }
         $this->assertFalse($DB->record_exists('event', $conditions));
     }
 

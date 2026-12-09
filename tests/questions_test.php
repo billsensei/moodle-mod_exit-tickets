@@ -202,7 +202,12 @@ final class questions_test extends \advanced_testcase {
         $attempt = $DB->get_record('exitticket_attempt', ['exitticketid' => $this->ticket->id], '*', MUST_EXIST);
         $DB->insert_record('exitticket_answer', ['attemptid' => $attempt->id, 'questionid' => $id, 'answernum' => 0]);
 
-        course_delete_module($this->ticket->cmid);
+        if (method_exists(\core_courseformat\local\cmactions::class, 'delete')) {
+            \core_courseformat\formatactions::cm($this->ticket->course)->delete($this->ticket->cmid);
+        } else {
+            // Moodle 5.1 has only the global function.
+            course_delete_module($this->ticket->cmid);
+        }
 
         foreach (['exitticket', 'exitticket_question', 'exitticket_attempt', 'exitticket_answer'] as $table) {
             $this->assertSame(0, $DB->count_records($table), $table);

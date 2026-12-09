@@ -113,28 +113,42 @@ function exitticket_delete_instance($id) {
  * @return bool False if the file cannot be served; otherwise it is sent and the script ends.
  */
 function exitticket_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    $file = exitticket_get_question_file($course, $cm, $context, $filearea, $args);
+    if (!$file) {
+        return false;
+    }
+    send_stored_file($file, null, 0, $forcedownload, $options);
+}
+
+/**
+ * Finds a question's file, if the current user may have it.
+ *
+ * @param stdClass $course The course.
+ * @param stdClass $cm The course module.
+ * @param context $context The context of the file.
+ * @param string $filearea questiontext or questionmedia.
+ * @param array $args Question id, folders and file name.
+ * @return stored_file|null Null if there is no such file or the user may not have it.
+ */
+function exitticket_get_question_file($course, $cm, $context, $filearea, array $args): ?stored_file {
     global $DB;
 
     if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['questiontext', 'questionmedia'], true)) {
-        return false;
+        return null;
     }
     require_login($course, true, $cm);
     if (!has_capability('mod/exitticket:view', $context)) {
-        return false;
+        return null;
     }
 
     $questionid = (int) array_shift($args);
     if (!$DB->record_exists('exitticket_question', ['id' => $questionid, 'exitticketid' => $cm->instance])) {
-        return false;
+        return null;
     }
     $filename = array_pop($args);
     $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
     $file = get_file_storage()->get_file($context->id, 'mod_exitticket', $filearea, $questionid, $filepath, $filename);
-    if (!$file || $file->is_directory()) {
-        return false;
-    }
-
-    send_stored_file($file, null, 0, $forcedownload, $options);
+    return $file && !$file->is_directory() ? $file : null;
 }
 
 /**

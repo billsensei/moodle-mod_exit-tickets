@@ -60,3 +60,23 @@ Feature: Exit ticket pages are accessible
     And I click on "Edit 1" "link"
     And I should see "Question type"
     And the page should meet accessibility standards
+
+  # The two settings do nothing before Moodle 5.3, which added dark mode.
+  Scenario: The student's and teacher's pages in dark mode
+    Given the following config values are set as admin:
+      | enablecolourmodes | 1    | theme_boost |
+      | defaultcolourmode | dark | theme_boost |
+    And I am on the "Ticket" "exitticket activity" page logged in as student1
+    Then the page should meet accessibility standards
+    And I press "Submit"
+    And the page should meet accessibility standards
+    And I log out
+    And I am on the "Ticket" "exitticket activity" page logged in as teacher1
+    And the page should meet accessibility standards
+    And I follow "View responses"
+    And the page should meet accessibility standards
+    And I follow "Summary"
+    And the page should meet accessibility standards
+    And I am on the "Ticket" "exitticket activity" page
+    And I click on "Show QR code" "link" in the "region-main" "region"
+    And the page should meet accessibility standards

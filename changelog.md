@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 (2026-12-09)
+
+- Fixed: on Moodle 5.3 the course navigation footer covered the Submit button on phones. It is
+  now left off the student ticket and the QR code page.
+
 ## 0.6.0 (2026-12-09)
 
 - Backup, restore and duplication, with or without students' answers.

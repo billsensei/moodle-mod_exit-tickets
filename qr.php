@@ -46,6 +46,10 @@ $PAGE->set_heading(format_string($course->fullname));
 // Nothing but the code on the projector.
 $PAGE->set_pagelayout('embedded');
 $PAGE->activityheader->disable();
+// Nor Moodle 5.3's course navigation footer.
+if (method_exists($PAGE, 'set_show_navigation_footer')) {
+    $PAGE->set_show_navigation_footer(false);
+}
 
 $warnings = [];
 if (!questions::all($exitticket->id)) {

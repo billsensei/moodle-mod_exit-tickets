@@ -50,6 +50,7 @@ Feature: Show the Exit Ticket QR code
     When I follow "Show QR code"
     Then "Copy link" "button" should be visible
     And "Print" "button" should be visible
+    And ".course-linear-navigation-footer-content" "css_element" should not exist
     And the page should meet accessibility standards
     And I click on "Copy link" "button"
     And I should see "Text copied to clipboard"

@@ -30,12 +30,12 @@ global $CFG;
 require_once($CFG->dirroot . '/mod/exitticket/lib.php');
 
 /**
- * Who is refused a question's file. Successful downloads end the script, so they are
- * not covered here.
+ * Who is given a question's file, and who is refused it.
  *
  * @package    mod_exitticket
  */
 #[\PHPUnit\Framework\Attributes\CoversFunction('exitticket_pluginfile')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('exitticket_get_question_file')]
 final class lib_test extends \advanced_testcase {
     /**
      * Creates a course with a ticket that has one question.
@@ -50,6 +50,29 @@ final class lib_test extends \advanced_testcase {
             ->create_question(['exitticketid' => $ticket->id]);
         $cm = get_coursemodule_from_id('exitticket', $ticket->cmid, 0, false, MUST_EXIST);
         return [$course, $cm, \context_module::instance($cm->id), $question->id];
+    }
+
+    /**
+     * Sending a file closes PHPUnit's output buffers, so this checks which file would be sent.
+     */
+    public function test_an_enrolled_student_is_given_both_kinds_of_file(): void {
+        [$course, $cm, $context, $questionid] = $this->setup_ticket();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+
+        foreach (['questionmedia', 'questiontext'] as $area) {
+            get_file_storage()->create_file_from_string([
+                'contextid' => $context->id,
+                'component' => 'mod_exitticket',
+                'filearea' => $area,
+                'itemid' => $questionid,
+                'filepath' => '/',
+                'filename' => 'words.txt',
+            ], 'Content of ' . $area);
+
+            $file = exitticket_get_question_file($course, $cm, $context, $area, [$questionid, 'words.txt']);
+            $this->assertSame('Content of ' . $area, $file->get_content());
+            $this->assertNull(exitticket_get_question_file($course, $cm, $context, $area, [$questionid, 'other.txt']));
+        }
     }
 
     public function test_logged_out_and_unenrolled_users_are_refused(): void {
