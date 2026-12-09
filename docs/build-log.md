@@ -1149,3 +1149,10 @@ from the one tested only in `README.md`.
 - After the 0.9.0 bump, PHPUnit (48 tests) and the code checks were rerun on 5.1 only, not on 5.3 (the code did not change).
 - 1.0.0 follows a pilot class, as planned.
 - No GitHub repository exists, so there is no release or CI.
+
+## Release 1.0.0 (2026-12-09)
+
+Pilot class (docs/pilot-checklist.md): no open problems, reported by the user. Bumped to 2026120905,
+release 1.0.0, MATURITY_STABLE; README, CHANGES.md and changelog.md updated. CI green on all six
+combinations for commit 6f3c25e, then tagged v1.0.0. Zip: mod_exitticket_1.0.0.zip,
+sha256 1a759c6ab6d37338e442bd15dae6e009395da73252f7e6499d94d0cedc379573. The repository is private.
