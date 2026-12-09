@@ -1308,3 +1308,11 @@ counted, because it loads strings and settings once (my first draft counted it a
 growing, 11 against 5). A deliberate break, a lookup per answer, made both tests fail (104 and 102 queries
 against 16 and 14). The assertion is on `perf_get_queries()` only, not reads, which differ between databases.
 No plugin code or version change.
+
+## Accessibility scenarios for anonymous tickets (2026-12-10)
+Added `tests/behat/anonymous_accessibility.feature` (`@accessibility`, 2 scenarios, 54 steps): axe on the
+student's anonymous ticket and thank-you page, the teacher's dashboard, the report with too few responses, the
+settings form, and, with dark mode set (it does nothing before 5.3), the participants, Summary and Individual
+pages of an anonymous ticket with three responses. Passes on 5.1 and 5.3. A deliberate break (an image with no
+alt text in the anonymous notice) failed it with axe `image-alt`. Not covered: keyboard, screen reader and phone
+use, which are still manual checks. No plugin code or version change.
