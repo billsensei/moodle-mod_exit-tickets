@@ -1,9 +1,101 @@
 # Exit Ticket (mod_exitticket)
 
-An end-of-class exit ticket for Moodle 5.1 to 5.3.
+An end-of-class exit ticket for Moodle. A teacher adds an **Exit Ticket** activity with one to
+five questions. At the end of class the teacher shows a QR code on the projector, students scan
+it with their phones, log in to Moodle if needed, answer and press Submit. The teacher sees who
+answered, how long it took, a summary of each question and every student's answers, and can
+download them as CSV, Excel or ODS.
 
-Early development (0.4.0, alpha): teachers can write questions and show a QR code, and
-students can answer. There is no report yet.
+**Status:** 0.9.0 (beta). Meant for a pilot class before 1.0.0.
 
-The QR code holds the site's own address (`$CFG->wwwroot`), so students' phones must be able
-to reach that address.
+## Requirements
+
+- Moodle 5.1, 5.2 or 5.3 (tested on 5.1.10 and 5.3.2; 5.2 is inside the range but not tested).
+- Students' phones must be able to reach the site's address (`$CFG->wwwroot`): the QR code holds
+  that address. A site that is only reachable as `localhost`, or only on a school network,
+  will not work from a phone on mobile data.
+
+## Install
+
+You need to be a site administrator.
+
+### From the zip file
+
+1. Download `mod_exitticket_0.9.0.zip`. Do not unzip it.
+2. Go to **Site administration > Plugins > Install plugins**.
+3. Drop the zip into the file box. Moodle should show the plugin type "Activity module (mod)".
+   If it does not, press **Show more...** and choose it.
+4. Press **Install plugin from the ZIP file**, then **Continue**, and follow the upgrade pages
+   (**Upgrade Moodle database now**, then **Continue**).
+
+### By copying the folder
+
+1. Unzip the file. It holds one folder named `exitticket`.
+2. Copy that folder to `public/mod/` inside your Moodle folder, so that
+   `public/mod/exitticket/version.php` exists. (Moodle 5.1 and later keep web files in `public/`.)
+3. Either open **Site administration > Notifications** in a browser and press
+   **Upgrade Moodle database now**, or run this from the Moodle folder (the one that holds
+   `admin/`, not `public/`):
+
+   ```
+   php admin/cli/upgrade.php --non-interactive
+   ```
+
+### Check that it worked
+
+Open **Site administration > Plugins > Plugins overview**. "Exit Ticket" (`mod_exitticket`)
+should be listed as an activity module, version 0.9.0. In any course, turn editing on and use
+**Add an activity or resource** to add an **Exit Ticket**.
+
+## Using it
+
+See `docs/teacher-quickstart.md` in the repository for a one-page guide with screenshots, and
+`docs/student-note.md` for three lines you can paste into a course. In short:
+
+1. Add an Exit Ticket, open it and choose **Edit questions**.
+2. Choose **Show QR code** and project it.
+3. Choose **Responses** to see who answered and what.
+
+## What it does
+
+- Five question types: one answer, several answers, scale 1 to 5 with labels you write,
+  yes/no, and short text (500 characters). Each question can have one image, audio or video file
+  (with alt text and a transcript) and its own text with embedded media.
+- Students must log in. Each student answers once. A teacher can reset one student.
+- The time from first opening the ticket to pressing Submit is recorded on the server. A ticket
+  taking over ten minutes, or with the page hidden for over two, is marked "Idle" in the report.
+- Optional opening and closing times, shown on the course page, calendar and timeline.
+- Groups: in separate-groups mode a teacher sees only their own groups' students.
+- Completion rule "Student must submit the exit ticket".
+- No grades.
+- Backup and restore (with or without answers), course reset (deletes answers, keeps questions),
+  duplication, and the Moodle privacy API (export and delete a student's answers).
+
+## Capabilities
+
+| Capability | Default roles |
+|---|---|
+| `mod/exitticket:addinstance` | Teacher (editing), Manager |
+| `mod/exitticket:view` | Student, Teacher, Teacher (editing), Manager |
+| `mod/exitticket:submit` | Student |
+| `mod/exitticket:viewreport` | Teacher, Teacher (editing), Manager |
+| `mod/exitticket:resetattempt` | Teacher (editing), Manager |
+
+Adding and editing questions needs `moodle/course:manageactivities`.
+
+## Limits
+
+- At most five questions per ticket, and two to six options in a choice question.
+- Once any student has started, a question's type, options and scale labels cannot change and
+  questions cannot be deleted (their text and media can).
+- Uploaded media must be a format browsers can play (for example JPG, PNG, MP3, M4A, MP4).
+- There is no anonymous mode.
+
+## Uninstall
+
+**Site administration > Plugins > Plugins overview**, then **Uninstall** next to Exit Ticket.
+This deletes every Exit Ticket in every course, with all questions and answers. Back up first.
+
+## Licence
+
+GNU GPL v3 or later. See `LICENSE`. Author: Bill White (SenseiMoodle).
