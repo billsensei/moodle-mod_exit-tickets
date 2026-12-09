@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 (2026-12-09)
+
+- First stable release. The 0.9.0 beta was tried in a pilot class (phones, Excel export, screen
+  reader) with no open problems. No change to how the plugin works.
+
 ## 0.9.0 (2026-12-09)
 
 - First beta, for a pilot class. No change to how the plugin works.

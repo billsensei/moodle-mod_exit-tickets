@@ -6,7 +6,7 @@ it with their phones, log in to Moodle if needed, answer and press Submit. The t
 answered, how long it took, a summary of each question and every student's answers, and can
 download them as CSV, Excel or ODS.
 
-**Status:** 0.9.0 (beta). Meant for a pilot class before 1.0.0.
+**Status:** 1.0.0 (stable). Piloted with a real class on phones before release.
 
 ## Requirements
 
@@ -21,13 +21,13 @@ You need to be a site administrator.
 
 ### From the zip file
 
-1. Download `mod_exitticket_0.9.0.zip`. Do not unzip it.
+1. Download `mod_exitticket_1.0.0.zip`. Do not unzip it.
 2. Go to **Site administration > Plugins > Install plugins**.
 3. Press **Choose a file...**, then **Upload a file**, choose the zip and press
    **Upload this file**. (If Moodle does not pick the plugin type by itself, press **Show more...**
    and choose "Activity module (mod)".)
 4. Press **Install plugin from the ZIP file**. Moodle checks the file and says
-   "Validating mod_exitticket ... OK"; it also warns that the plugin is a beta, which is expected.
+   "Validating mod_exitticket ... OK".
    Press **Continue**. On the pages that follow, press **Continue**, then
    **Upgrade Moodle database now**, then **Continue**.
 
@@ -47,7 +47,7 @@ You need to be a site administrator.
 ### Check that it worked
 
 Open **Site administration > Plugins > Plugins overview**. "Exit Ticket" (`mod_exitticket`)
-should be listed as an activity module, version 0.9.0. In any course, turn editing on and use
+should be listed as an activity module, version 1.0.0. In any course, turn editing on and use
 **Add an activity or resource** to add an **Exit Ticket**.
 
 ## Using it
