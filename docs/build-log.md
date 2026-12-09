@@ -1290,3 +1290,12 @@ is dropped and reinstalled and its output read for "XMLDB has detected" (none).
 - Moodle 5.2 (CI covers it); the Moodle app; screen reader use of the new notices.
 - That teachers understand "at least three": the message explains it, but a class of two never sees results.
 - Whether to allow a different minimum, or a per-ticket choice. Not built.
+
+## CI matrix tightened (2026-12-10)
+Audited `.github/workflows/ci.yml` against the moodle-ci-matrix checklist and changed three things: each row
+now pins the lowest database its Moodle branch supports (read from each branch's `public/admin/environment.xml`:
+PostgreSQL 15 / 16 / 17 and MariaDB 10.11 / 10.11 / 11.4 for 5.1 / 5.2 / 5.3) instead of one floating
+`postgres:17`; a MariaDB row for 5.3 was added (it had none), with the `healthcheck.sh` health check that
+MariaDB 11 needs; Behat runs with `--scss-deprecations`, and the Faildump artifact name uses named fields.
+Locally, Behat on 5.3 with SCSS deprecation checking enabled: 28 scenarios, 453 steps pass. No plugin code or
+version change. Not added: PHP 8.4 on 5.1 (not verified), and a non-blocking `main` row.
