@@ -1299,3 +1299,12 @@ PostgreSQL 15 / 16 / 17 and MariaDB 10.11 / 10.11 / 11.4 for 5.1 / 5.2 / 5.3) in
 MariaDB 11 needs; Behat runs with `--scss-deprecations`, and the Faildump artifact name uses named fields.
 Locally, Behat on 5.3 with SCSS deprecation checking enabled: 28 scenarios, 453 steps pass. No plugin code or
 version change. Not added: PHP 8.4 on 5.1 (not verified), and a non-blocking `main` row.
+
+## Query budget tests (2026-12-10)
+Added `tests/performance_test.php`: for a named and an anonymous ticket, the queries used to build the
+summary, the individual rows and the download are counted for 3 students and for 25, and must be equal. The
+numbers on 5.1 and 5.3: named 5, anonymous 3, with 3 or 25 students. The first run of the report code is not
+counted, because it loads strings and settings once (my first draft counted it and wrongly showed the count
+growing, 11 against 5). A deliberate break, a lookup per answer, made both tests fail (104 and 102 queries
+against 16 and 14). The assertion is on `perf_get_queries()` only, not reads, which differ between databases.
+No plugin code or version change.
