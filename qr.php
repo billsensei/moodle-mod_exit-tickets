@@ -44,7 +44,8 @@ $PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('qrcode', 'mod_exitticket') . ': ' . format_string($exitticket->name));
 $PAGE->set_heading(format_string($course->fullname));
 // Nothing but the code on the projector.
-$PAGE->set_pagelayout('embedded');
+// Not 'embedded': local_accessibility does nothing on that layout (or 'popup' and 'frametop').
+$PAGE->set_pagelayout('base');
 $PAGE->activityheader->disable();
 // Nor Moodle 5.3's course navigation footer.
 if (method_exists($PAGE, 'set_show_navigation_footer')) {

@@ -74,6 +74,17 @@ See `docs/teacher-quickstart.md` in the repository for a one-page guide with scr
 - Backup and restore (with or without answers), course reset (deletes answers, keeps questions),
   duplication, and the Moodle privacy API (export and delete a student's answers).
 
+## Works with the Accessibility plugin
+
+The student ticket and the QR code page work with
+[local_accessibility](https://marketplace.moodle.com/plugins/local_accessibility): its panel
+appears on both pages, and a student's text size, spacing, font, colour scheme, link and focus
+settings apply to the ticket. Tried with its version 3.0.10 on Moodle 5.3 at 200% text, high
+contrast, yellow on black, dark, cream with a reading ruler, and with images hidden or dimmed.
+The QR code stays visible and black on white whatever the setting. Its panel does not appear on
+Moodle's "embedded" page layout, so these pages use the standard one, which shows Moodle's top
+bar and breadcrumb above the ticket.
+
 ## Capabilities
 
 | Capability | Default roles |

@@ -52,6 +52,8 @@ Feature: Answer an Exit Ticket
     And I am on the "Ticket 1" "exitticket activity" page logged in as "student1"
     # Moodle 5.3 puts a course navigation footer on activity pages, which would cover Submit.
     And ".course-linear-navigation-footer-content" "css_element" should not exist
+    # local_accessibility does nothing on these layouts, so students who need it would lose it on this page.
+    And "body.pagelayout-embedded, body.pagelayout-popup, body.pagelayout-frametop" "css_element" should not exist
     And I hover "sheep" "radio"
     And I click on "sheep" "radio"
     And I hover "speaking" "checkbox"

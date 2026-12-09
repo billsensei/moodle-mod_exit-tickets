@@ -179,6 +179,13 @@
     margin: 0 auto;
 }
 
+/* local_accessibility's "hide images" and "dim images" settings match svg[role="img"]. The code is a control, not a
+   picture: hidden or faded, nobody can scan it. */
+html[data-a11y-images] #page .mod_exitticket-qr {
+    visibility: visible;
+    opacity: 1;
+}
+
 .mod_exitticket-url {
     margin: 0.5rem 0;
     font-size: 1.25rem;

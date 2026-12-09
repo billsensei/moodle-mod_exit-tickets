@@ -1156,3 +1156,44 @@ Pilot class (docs/pilot-checklist.md): no open problems, reported by the user. B
 release 1.0.0, MATURITY_STABLE; README, CHANGES.md and changelog.md updated. CI green on all six
 combinations for commit 6f3c25e, then tagged v1.0.0. Zip: mod_exitticket_1.0.0.zip,
 sha256 1a759c6ab6d37338e442bd15dae6e009395da73252f7e6499d94d0cedc379573. The repository is private.
+
+## 1.0.1: works with local_accessibility (2026-12-09)
+
+Asked for: the plugin must work with local_accessibility (Marketplace, 3.0.10, Moodle 4.5 to 5.3).
+I read its source (cloned to the scratchpad, installed only on the throwaway `fresh-5.3` site).
+
+### Findings
+- It adds `data-a11y-*` attributes to `<html>`, loads its panel and renders a floating launcher through
+  core hooks, and does nothing on the page layouts `embedded`, `popup` and `frametop`
+  (`hook_callbacks::SUPPRESSED_LAYOUTS`). The student ticket and the QR page used `embedded`, so on
+  them there was no panel and none of the student's saved settings applied (no `data-a11y` attributes).
+- Its "hide images" and "dim images" settings match `svg[role="img"]` inside `#page`. Our QR code is
+  exactly that: hidden (`visibility: hidden`) or faded to 0.4 opacity. No opt-out exists in the plugin.
+
+### Changes
+- `view.php` (student) and `qr.php`: layout `base` instead of `embedded`. Cost: Moodle's top bar and
+  breadcrumb show; on a 360 px phone the ticket starts about 220 px down instead of 1 px, and the page
+  title shows twice (page heading and the ticket card).
+- `styles.css`: `html[data-a11y-images] #page .mod_exitticket-qr` keeps the code visible and opaque.
+- Behat: both pages assert the body has none of the three suppressed layout classes. Verified to fail
+  with the old layout (2 failures), pass with the new.
+- Version 2026120906, release 1.0.1; README, CHANGES.md and changelog.md.
+
+### Checked on fresh 5.3 with the plugin installed (phone 390 px for students, 1280 px for teacher)
+size 200 and 400, high contrast + highlighted links, yellow on black, dark, images hidden, images
+dimmed, cream + OpenDyslexic + reading ruler + line height 200, the low-vision profile: panel present,
+no horizontal overflow, Submit reachable (except 400% on a phone, where Moodle's own bar and the
+plugin's launcher scale up and fill the screen), QR black on white, visible and opaque; report pages
+read well, bars, tabs and the Idle badge included. Without the CSS rule the QR check showed
+`visibility: hidden` and `opacity: 0.4`, with it `visible` and `1`.
+
+### Results
+PHPUnit 48 tests / 176 assertions and Behat `@mod_exitticket` 22 scenarios / 347 steps on 5.1.10 and
+5.3.2+; phplint, phpcs (0 warnings), phpmd, savepoints, validate, mustache, grunt pass on 5.1.
+
+### Not verified
+- Read aloud, the keyboard shortcut and the user-menu entry were not exercised.
+- Moodle 4.5 and 5.0 (this plugin supports 5.1 and later), and the Moodle app (the accessibility
+  plugin does not load there).
+- The floating launcher can sit over the right end of the 1 to 5 scale while scrolling; it is the
+  plugin's own button.

@@ -52,8 +52,9 @@ $PAGE->set_url($viewurl);
 $PAGE->set_title(format_string($exitticket->name));
 $PAGE->set_heading(format_string($course->fullname));
 if (!$dashboard) {
-    // Students are on phones: no drawers, breadcrumbs or tabs.
-    $PAGE->set_pagelayout('embedded');
+    // Students are on phones. Not the 'embedded' layout: local_accessibility (text size, colours, spacing, read aloud)
+    // does nothing on 'embedded', 'popup' and 'frametop', so a student who needs it would lose it on this page.
+    $PAGE->set_pagelayout('base');
     $PAGE->activityheader->disable();
     // Moodle 5.3's course navigation footer would cover the Submit button.
     if (method_exists($PAGE, 'set_show_navigation_footer')) {
