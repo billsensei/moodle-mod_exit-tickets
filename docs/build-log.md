@@ -964,7 +964,9 @@ student on qr.php: "Sorry, but you do not currently have permissions to do that"
 decoded URL, logged out -> /login/index.php; after login -> /mod/exitticket/view.php?id=2
 ```
 
+### Real phone test (reported by the user, 2026-12-09)
+Done with the test site temporarily on its LAN address. It worked as expected: the audio
+could be heard, and the video and the colour pattern were seen clearly.
+
 ### Not verified
-- Scanning with a real phone camera from a projector or paper (the phase's "Done when"):
-  the test site's address is `localhost`, which a phone cannot reach.
 - Moodle 5.2 and 5.3.
