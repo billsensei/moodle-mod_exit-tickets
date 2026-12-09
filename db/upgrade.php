@@ -97,7 +97,7 @@ function xmldb_exitticket_upgrade($oldversion) {
         }
 
         $table = new xmldb_table('exitticket_answer');
-        $field = new xmldb_field('responsekey', XMLDB_TYPE_CHAR, '32', null, XMLDB_NOTNULL, null, '', 'answernum');
+        $field = new xmldb_field('responsekey', XMLDB_TYPE_CHAR, '32', null, XMLDB_NOTNULL, null, 'named', 'answernum');
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }

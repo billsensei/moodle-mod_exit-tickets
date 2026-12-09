@@ -72,7 +72,7 @@
         <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="answertext" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="answernum" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
-        <FIELD NAME="responsekey" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Anonymous answers only: a random code that groups one response, not linked to any user"/>
+        <FIELD NAME="responsekey" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="named" SEQUENCE="false" COMMENT="'named' for an answer that belongs to an attempt. For an anonymous answer, a random code that groups one response and is not linked to any user"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

@@ -117,7 +117,7 @@ final class anonymous_test extends \advanced_testcase {
         $answers = $DB->get_records('exitticket_answer', ['attemptid' => $attempt->id]);
         $this->assertCount(2, $answers);
         foreach ($answers as $answer) {
-            $this->assertSame('', $answer->responsekey);
+            $this->assertSame('named', $answer->responsekey);
         }
         $this->assertSame(0, $DB->count_records('exitticket_answer', ['attemptid' => 0]));
         $this->assertSame([], report::anonymous_rows($exitticket->id));
@@ -298,6 +298,20 @@ final class anonymous_test extends \advanced_testcase {
             make_backup_temp_directory($backupid)
         );
         $bc->destroy();
+
+        // The backup file has the anonymous answers, but not their row ids: those run in the order they were saved.
+        $xml = '';
+        foreach (glob(make_backup_temp_directory($backupid) . '/activities/exitticket_*/exitticket.xml') as $file) {
+            $xml .= file_get_contents($file);
+        }
+        $this->assertSame(6, substr_count($xml, '<anonymousanswer>'));
+        $this->assertStringNotContainsString('<anonymousanswer id=', $xml);
+        $keys = [];
+        $pattern = '#<anonymousanswer>\s*<questionid>\d+</questionid>\s*<responsekey>([0-9a-f]{32})</responsekey>#';
+        preg_match_all($pattern, $xml, $keys);
+        $sorted = $keys[1];
+        sort($sorted, SORT_STRING);
+        $this->assertSame($sorted, $keys[1], 'In the order of the random codes.');
 
         $newcourse = \restore_dbops::create_new_course('Copy', 'copy', $course->category);
         $rc = new \restore_controller(

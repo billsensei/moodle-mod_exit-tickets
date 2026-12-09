@@ -43,9 +43,10 @@ class backup_exitticket_activity_structure_step extends backup_activity_structur
         $answers = new backup_nested_element('answers');
         $answer = new backup_nested_element('answer', ['id'], ['questionid', 'answertext', 'answernum']);
 
-        // Answers to an anonymous ticket belong to no attempt, and are kept that way.
+        // Answers to an anonymous ticket belong to no attempt, and are kept that way. They have no id here: row ids run
+        // in the order the answers were saved, which matched against the attempts' finish times would say whose they are.
         $anonanswers = new backup_nested_element('anonymousanswers');
-        $anonanswer = new backup_nested_element('anonymousanswer', ['id'], [
+        $anonanswer = new backup_nested_element('anonymousanswer', null, [
             'questionid', 'responsekey', 'answertext', 'answernum',
         ]);
 
@@ -66,7 +67,7 @@ class backup_exitticket_activity_structure_step extends backup_activity_structur
             $answer->set_source_table('exitticket_answer', ['attemptid' => backup::VAR_PARENTID], 'id');
             // In the order of the random code, not the order they arrived in.
             $anonanswer->set_source_sql(
-                'SELECT an.id, an.questionid, an.responsekey, an.answertext, an.answernum
+                'SELECT an.questionid, an.responsekey, an.answertext, an.answernum
                    FROM {exitticket_answer} an
                    JOIN {exitticket_question} q ON q.id = an.questionid
                   WHERE q.exitticketid = ? AND an.attemptid = 0

@@ -109,10 +109,12 @@ What changes is where the answers go:
   cover their submission record, but cannot find their answers, because they are not linked to
   them.
 
-This is anonymous in the report and in the database tables the plugin owns. It does not hide
-what a site administrator can read in Moodle's logs (who submitted, and when), and a teacher
-who reloads the report after each student submits can notice which response is new. Tell
-students what is and is not hidden, especially in a small class.
+This is anonymous in the report and in the data the plugin owns. It does not hide what a site
+administrator can read in Moodle's logs (who submitted, and when). The database also keeps rows
+in the order they were saved, so someone who reads the tables can line the answers up with the
+order of submissions; backup files leave that order out. And a teacher who reloads the report
+after each student submits can notice which response is new. Tell students what is and is not
+hidden, especially in a small class.
 
 ## Capabilities
 

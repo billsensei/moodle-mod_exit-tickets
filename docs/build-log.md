@@ -1233,8 +1233,10 @@ Asked for: the option to make an Exit Ticket anonymous, for when names are not w
   answer, for completion and for the Participants list). For an anonymous ticket it keeps no duration.
 - The **answers** of an anonymous ticket belong to no attempt: `attemptid = 0`, a random 32-character
   `responsekey` shared by the answers of one response (new column `exitticket_answer.responsekey`, default
-  empty), and no user, time or other column. The unique index is now (attemptid, responsekey, questionid),
-  which still stops duplicates for named answers (responsekey empty) and allows many anonymous ones.
+  `named` for answers that belong to an attempt), and no user, time or other column. The unique index is now
+  (attemptid, responsekey, questionid), which still stops duplicates for named answers and allows many
+  anonymous ones. (A first draft used an empty default; XMLDB refuses that for a NOT NULL char column, see
+  "CI failure" below.)
 - Reports: Participants lists students with Submitted or not (no times, no reset). Summary, Individual and
   the downloads read `report::anonymous_rows()`: "Response 1, 2, 3..." ordered by the random key, not by
   arrival. They show only once at least three students have submitted (`MIN_ANONYMOUS_RESPONSES`). In
@@ -1244,8 +1246,11 @@ Asked for: the option to make an Exit Ticket anonymous, for when names are not w
   counted twice); `reset.php` and the table do not offer it.
 - The student page shows "This ticket is anonymous. Your teacher will see that you submitted it, but not
   which answers are yours." instead of "Answering as: name".
-- Backup writes anonymous answers in their own element, ordered by the random key; restore puts them back
-  with `attemptid = 0`. Course reset, deleting the activity and the privacy provider's "delete all in
+- Backup writes anonymous answers in their own element, ordered by the random key and without their row
+  ids; restore puts them back with `attemptid = 0`. (An automated security review of the commit pointed out
+  that the ids run in the order the answers were saved, so with the attempts' finish times they would say
+  whose answer is whose. The backup test now checks the file has no ids and is in key order.) The database
+  itself still has those ids, which the README now says. Course reset, deleting the activity and the privacy provider's "delete all in
   context" remove them. Per-user export and deletion cover the attempt only and say why.
 - Version 2026121000, release 1.1.0. Upgrade step adds the two fields and swaps the index.
 
@@ -1266,11 +1271,20 @@ answer.
   scenarios / 453 steps, phplint, phpcs (0 warnings), phpmd, savepoints, validate, mustache, grunt all pass.
   local_moodlecheck reported nothing for the plugin (and reported a deliberate defect when added).
 - Upgrade: the fresh 5.1 site on 0.9.0 with one real named answer was upgraded to 2026121000: schema ok,
-  the answer still reported for its student, `anonymous` 0, `responsekey` empty.
+  the answer still reported for its student, `anonymous` 0. Repeated on fresh 5.3 (from 1.0.0) after the
+  default was corrected: no XMLDB message, schema ok, the existing answer has `responsekey` `named`.
 - Real browser (5.1 demo site, chromedriver): settings checkbox, locked after answers exist, the three tabs
   of an anonymous ticket seeded with five responses, and a student's phone view. New screenshots
   `docs/images/08-anonymous-setting.png`, `09-anonymous-responses.png`, `10-anonymous-student-phone.png`.
   The demo anonymous ticket and the temporary student were deleted afterwards.
+
+### CI failure on the first push, and the fix
+The first push failed all six jobs at install: "XMLDB has detected one CHAR NOT NULL column (responsekey)
+with '' (empty string) as DEFAULT value", which CI treats as an install error. My local PHPUnit init had its
+output thrown away and the existing test database was reused, so I never saw it. Fixed by the `named`
+default (kept as a real value so the unique index still protects named answers). Dev sites that had run the
+draft step were repaired with a one-off script; no released version had the draft. Now the PHPUnit database
+is dropped and reinstalled and its output read for "XMLDB has detected" (none).
 
 ### Not verified
 - Moodle 5.2 (CI covers it); the Moodle app; screen reader use of the new notices.
