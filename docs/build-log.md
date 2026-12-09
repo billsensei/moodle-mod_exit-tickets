@@ -1197,3 +1197,5 @@ PHPUnit 48 tests / 176 assertions and Behat `@mod_exitticket` 22 scenarios / 347
   plugin does not load there).
 - The floating launcher can sit over the right end of the 1 to 5 scale while scrolling; it is the
   plugin's own button.
+
+Tagged v1.0.1 on commit 39e38c2 after green CI. Zip mod_exitticket_1.0.1.zip, sha256 81ee5a22c7e6ae03c9e2687124a147fff9f88102233ef5fcdd30b51649212562. Repository still private.
