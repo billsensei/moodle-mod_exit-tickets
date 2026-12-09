@@ -1,6 +1,4 @@
-# Changes in 1.1.0
+# Changes in 1.1.1
 
-- New: **Anonymous responses** setting. The teacher still sees who has submitted, but the answers are stored with no link to the student: no user, no attempt, no time, only a random code that groups one response. Responses show as "Response 1, 2, 3..." in an order that does not follow who submitted first, and only once at least three students have submitted.
-- An anonymous ticket tells students it is anonymous instead of showing their name, shows no submission time or duration in the report, has no per-student reset, and its results are not split by group (in separate groups mode only teachers who can access all groups see them). The setting cannot be changed once a student has opened the ticket.
-- Backup, restore, course reset, deleting the activity and the privacy provider handle anonymous answers.
-- Database: `exitticket.anonymous` and `exitticket_answer.responsekey` added; the unique index of answers now includes the key. The upgrade is automatic.
+- Accessibility: the links in the question list are now named "Edit question 1", "Move up question 1", "Move down question 1" and "Delete question 1" for screen readers (new string `questionnumbersuffix`). Only the hidden part of the link text changed.
+- Tests and CI only otherwise: a check that the report's query count does not grow with the number of students, accessibility checks for anonymous ticket pages, and a stricter CI matrix (each branch's lowest database, MariaDB 11.4 on 5.3, SCSS deprecation check). The download now checks the full-names permission once instead of once per row. No database change.

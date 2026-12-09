@@ -1323,3 +1323,11 @@ number ("Edit 1"); it now reads "question 1" (new string `questionnumbersuffix`)
 "Edit question 1". The visible text is unchanged, so it still matches the accessible name. Behat link names updated
 in three features. Both versions: 30 scenarios / 507 steps, phplint, phpcs, validate, mustache, grunt pass. Listed
 under "Unreleased" in `changelog.md`; `CHANGES.md` (one file per release) will be written at the next version bump.
+
+## 1.1.1 (2026-12-10)
+Version 2026121001, release 1.1.1: collects the work after 1.1.0 (clearer question-list link names for screen
+readers, the report download checking the full-names permission once, query-count tests, accessibility scenarios
+for anonymous tickets, a stricter CI matrix). No database change. On Moodle 5.1.10 and 5.3.2+: upgrade runs,
+PHPUnit database reinstalled with no XMLDB warning, PHPUnit 61 tests / 278 assertions, Behat `@mod_exitticket`
+30 scenarios / 507 steps, phplint, phpcs (0 warnings), phpmd, savepoints, validate, mustache, grunt pass.
+Not verified: the items still listed under 1.1.0 (Excel, real phones, screen reader, 5.2 by hand).
