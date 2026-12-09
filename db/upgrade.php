@@ -88,5 +88,34 @@ function xmldb_exitticket_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026120801, 'exitticket');
     }
 
+    if ($oldversion < 2026121000) {
+        // Anonymous tickets: a flag on the ticket, and answers that belong to no attempt.
+        $table = new xmldb_table('exitticket');
+        $field = new xmldb_field('anonymous', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'completionsubmit');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        $table = new xmldb_table('exitticket_answer');
+        $field = new xmldb_field('responsekey', XMLDB_TYPE_CHAR, '32', null, XMLDB_NOTNULL, null, '', 'answernum');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('attemptid-questionid', XMLDB_INDEX_UNIQUE, ['attemptid', 'questionid']);
+        if ($dbman->index_exists($table, $index)) {
+            $dbman->drop_index($table, $index);
+        }
+        $index = new xmldb_index(
+            'attemptid-responsekey-questionid',
+            XMLDB_INDEX_UNIQUE,
+            ['attemptid', 'responsekey', 'questionid']
+        );
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+
+        upgrade_mod_savepoint(true, 2026121000, 'exitticket');
+    }
+
     return true;
 }

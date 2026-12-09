@@ -37,6 +37,7 @@ class restore_exitticket_activity_structure_step extends restore_activity_struct
         if ($this->get_setting_value('userinfo')) {
             $paths[] = new restore_path_element('exitticket_attempt', '/activity/exitticket/attempts/attempt');
             $paths[] = new restore_path_element('exitticket_answer', '/activity/exitticket/attempts/attempt/answers/answer');
+            $paths[] = new restore_path_element('exitticket_anonanswer', '/activity/exitticket/anonymousanswers/anonymousanswer');
         }
         return $this->prepare_activity_structure($paths);
     }
@@ -103,6 +104,21 @@ class restore_exitticket_activity_structure_step extends restore_activity_struct
         $data->attemptid = $this->get_new_parentid('exitticket_attempt');
         $data->questionid = $this->get_mappingid('exitticket_question', $data->questionid);
         if ($data->attemptid && $data->questionid) {
+            $DB->insert_record('exitticket_answer', $data);
+        }
+    }
+
+    /**
+     * Restores one answer to an anonymous ticket.
+     *
+     * @param array $data From the backup.
+     */
+    protected function process_exitticket_anonanswer($data) {
+        global $DB;
+        $data = (object) $data;
+        $data->attemptid = 0;
+        $data->questionid = $this->get_mappingid('exitticket_question', $data->questionid);
+        if ($data->questionid) {
             $DB->insert_record('exitticket_answer', $data);
         }
     }

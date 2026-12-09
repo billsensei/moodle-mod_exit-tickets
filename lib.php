@@ -54,6 +54,7 @@ function exitticket_add_instance($data) {
 
     $data->timecreated = time();
     $data->timemodified = $data->timecreated;
+    $data->anonymous = empty($data->anonymous) ? 0 : 1;
     $data->id = $DB->insert_record('exitticket', $data);
     exitticket_update_calendar($data, $data->coursemodule);
     return $data->id;
@@ -70,6 +71,12 @@ function exitticket_update_instance($data) {
 
     $data->id = $data->instance;
     $data->timemodified = time();
+    // Fixed once a student has opened the ticket, whatever the form says.
+    if ($DB->record_exists('exitticket_attempt', ['exitticketid' => $data->id])) {
+        $data->anonymous = $DB->get_field('exitticket', 'anonymous', ['id' => $data->id], MUST_EXIST);
+    } else {
+        $data->anonymous = empty($data->anonymous) ? 0 : 1;
+    }
     $DB->update_record('exitticket', $data);
     exitticket_update_calendar($data, $data->coursemodule);
     return true;
@@ -92,6 +99,12 @@ function exitticket_delete_instance($id) {
     $DB->delete_records_select(
         'exitticket_answer',
         'attemptid IN (SELECT id FROM {exitticket_attempt} WHERE exitticketid = ?)',
+        [$id]
+    );
+    // Anonymous answers belong to no attempt.
+    $DB->delete_records_select(
+        'exitticket_answer',
+        'attemptid = 0 AND questionid IN (SELECT id FROM {exitticket_question} WHERE exitticketid = ?)',
         [$id]
     );
     $DB->delete_records('exitticket_attempt', ['exitticketid' => $id]);
@@ -357,6 +370,13 @@ function exitticket_reset_userdata($data) {
     if (!empty($data->reset_exitticket)) {
         $attempts = 'SELECT a.id FROM {exitticket_attempt} a JOIN {exitticket} e ON e.id = a.exitticketid WHERE e.course = ?';
         $DB->delete_records_select('exitticket_answer', "attemptid IN ($attempts)", [$data->courseid]);
+        $DB->delete_records_select(
+            'exitticket_answer',
+            'attemptid = 0 AND questionid IN (
+                SELECT q.id FROM {exitticket_question} q JOIN {exitticket} e ON e.id = q.exitticketid WHERE e.course = ?
+            )',
+            [$data->courseid]
+        );
         $DB->delete_records_select(
             'exitticket_attempt',
             'exitticketid IN (SELECT id FROM {exitticket} WHERE course = ?)',

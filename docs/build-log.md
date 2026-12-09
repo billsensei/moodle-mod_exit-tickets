@@ -1219,3 +1219,60 @@ down, so in a 900 px window the bottom of the code was off screen.
 - README paragraph on the accessibility plugin updated. Version 2026120907, release 1.0.2.
 - Results: PHPUnit 48/176 and Behat 22 scenarios / 348 steps on 5.1.10 and 5.3.2+; phplint, phpcs,
   phpmd, savepoints, validate, mustache, grunt pass on both.
+
+## 1.1.0: anonymous tickets (2026-12-09)
+
+Asked for: the option to make an Exit Ticket anonymous, for when names are not wanted or needed.
+
+### Design
+- A setting on the ticket, **Anonymous responses** (`exitticket.anonymous`), in a Privacy section that
+  is open by default. It is fixed once any student has started: named answers cannot be unlinked
+  afterwards and anonymous ones cannot be given names. The form freezes it and `exitticket_update_instance()`
+  ignores a change, so the form is not the only guard.
+- Students still log in. The **attempt** row keeps who has submitted and when (needed to stop a second
+  answer, for completion and for the Participants list). For an anonymous ticket it keeps no duration.
+- The **answers** of an anonymous ticket belong to no attempt: `attemptid = 0`, a random 32-character
+  `responsekey` shared by the answers of one response (new column `exitticket_answer.responsekey`, default
+  empty), and no user, time or other column. The unique index is now (attemptid, responsekey, questionid),
+  which still stops duplicates for named answers (responsekey empty) and allows many anonymous ones.
+- Reports: Participants lists students with Submitted or not (no times, no reset). Summary, Individual and
+  the downloads read `report::anonymous_rows()`: "Response 1, 2, 3..." ordered by the random key, not by
+  arrival. They show only once at least three students have submitted (`MIN_ANONYMOUS_RESPONSES`). In
+  separate groups mode a teacher without `moodle/site:accessallgroups` sees none, because answers cannot be
+  filtered by group. A named ticket is unchanged.
+- `report::reset()` refuses an anonymous ticket (its answers cannot be found, so they would stay and be
+  counted twice); `reset.php` and the table do not offer it.
+- The student page shows "This ticket is anonymous. Your teacher will see that you submitted it, but not
+  which answers are yours." instead of "Answering as: name".
+- Backup writes anonymous answers in their own element, ordered by the random key; restore puts them back
+  with `attemptid = 0`. Course reset, deleting the activity and the privacy provider's "delete all in
+  context" remove them. Per-user export and deletion cover the attempt only and say why.
+- Version 2026121000, release 1.1.0. Upgrade step adds the two fields and swaps the index.
+
+### What this does not protect against (stated in the README, help text and guide)
+Someone who can read Moodle's logs (who submitted, when) or the database server, or a teacher who reloads
+the report after each submission and notices which response is new. With few students that can identify an
+answer.
+
+### Checks
+- PHPUnit: 11 new tests (storage unlinked, named control, complete and numbered rows in key order, the
+  three-response rule, separate groups, download without names, reset refused, setting fixed after a
+  start, course reset and activity delete, privacy, backup and restore). Each of five deliberate breaks
+  (anonymous stored as named, threshold 0, backup skipping the answers, privacy delete skipping them, course
+  reset skipping them) failed exactly the test meant for it.
+- Behat: new `tests/behat/anonymous.feature`, 6 scenarios; two deliberate breaks (table showing times,
+  student seeing no notice) failed two of them.
+- Final run on Moodle 5.1.10 and 5.3.2+: PHPUnit 59 tests / 267 assertions, Behat `@mod_exitticket` 28
+  scenarios / 453 steps, phplint, phpcs (0 warnings), phpmd, savepoints, validate, mustache, grunt all pass.
+  local_moodlecheck reported nothing for the plugin (and reported a deliberate defect when added).
+- Upgrade: the fresh 5.1 site on 0.9.0 with one real named answer was upgraded to 2026121000: schema ok,
+  the answer still reported for its student, `anonymous` 0, `responsekey` empty.
+- Real browser (5.1 demo site, chromedriver): settings checkbox, locked after answers exist, the three tabs
+  of an anonymous ticket seeded with five responses, and a student's phone view. New screenshots
+  `docs/images/08-anonymous-setting.png`, `09-anonymous-responses.png`, `10-anonymous-student-phone.png`.
+  The demo anonymous ticket and the temporary student were deleted afterwards.
+
+### Not verified
+- Moodle 5.2 (CI covers it); the Moodle app; screen reader use of the new notices.
+- That teachers understand "at least three": the message explains it, but a class of two never sees results.
+- Whether to allow a different minimum, or a per-ticket choice. Not built.

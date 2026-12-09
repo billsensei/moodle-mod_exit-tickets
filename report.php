@@ -51,6 +51,8 @@ $PAGE->set_title(get_string('responses', 'mod_exitticket') . ': ' . format_strin
 $PAGE->set_heading(format_string($course->fullname));
 
 $questions = questions::all($exitticket->id);
+$anonymous = !empty($exitticket->anonymous);
+$access = $anonymous ? report::anonymous_access($cm, $context) : report::ANONYMOUS_OK;
 // Reads any change of group before the menu is drawn.
 $userids = participation::students($cm);
 
@@ -62,7 +64,12 @@ $formats = array_intersect_key(
 $event = \mod_exitticket\event\report_viewed::create(['context' => $context]);
 $event->trigger();
 
-if (isset($formats[$download]) && $userids) {
+if (isset($formats[$download]) && $anonymous && $access === report::ANONYMOUS_OK) {
+    [$columns, $data] = report::export_anonymous($context, $exitticket->id, $questions);
+    \core\dataformat::download_data(clean_filename($name . '-responses'), $download, $columns, $data);
+    die();
+}
+if (isset($formats[$download]) && !$anonymous && $userids) {
     [$columns, $data] = report::export($context, $exitticket->id, $questions, $userids);
     \core\dataformat::download_data(clean_filename($name . '-responses'), $download, $columns, $data);
     die();
@@ -70,7 +77,7 @@ if (isset($formats[$download]) && $userids) {
 
 $table = null;
 if ($mode === 'participants' && $userids) {
-    $table = new responses_table($cm, $userids, $pageurl);
+    $table = new responses_table($cm, $userids, $pageurl, $anonymous);
 }
 
 echo $OUTPUT->header();
@@ -90,9 +97,15 @@ if (!$userids) {
     die();
 }
 
+if ($anonymous) {
+    echo $OUTPUT->notification(get_string('anonymousreportnote', 'mod_exitticket'), 'info', false);
+    if ($mode !== 'participants' && groups_get_activity_groupmode($cm) != NOGROUPS && $access === report::ANONYMOUS_OK) {
+        echo $OUTPUT->notification(get_string('anonymousnotbygroup', 'mod_exitticket'), 'info', false);
+    }
+}
 echo html_writer::tag('p', get_string('submittedcount', 'mod_exitticket', participation::count($cm)));
 $links = [];
-foreach ($formats as $format => $label) {
+foreach ($anonymous && $access !== report::ANONYMOUS_OK ? [] : $formats as $format => $label) {
     $links[] = html_writer::link(
         new moodle_url($pageurl, ['download' => $format]),
         get_string('downloadas', 'mod_exitticket', $label),
@@ -105,15 +118,27 @@ if ($table) {
     $table->out(50, false);
 } else if (!$questions) {
     echo $OUTPUT->notification(get_string('noquestions', 'mod_exitticket'), 'info', false);
+} else if ($anonymous && $access !== report::ANONYMOUS_OK) {
+    echo $OUTPUT->notification(
+        get_string('anonymous' . $access, 'mod_exitticket', report::MIN_ANONYMOUS_RESPONSES),
+        'info',
+        false
+    );
 } else {
-    [$rows] = report::rows($context, $exitticket->id, $userids);
+    if ($anonymous) {
+        $rows = report::anonymous_rows($exitticket->id);
+    } else {
+        [$rows] = report::rows($context, $exitticket->id, $userids);
+    }
     if ($mode === 'summary') {
         echo $OUTPUT->render_from_template('mod_exitticket/summary', (new summary($context, $questions, $rows))
             ->export_for_template($OUTPUT));
     } else {
         $grid = new html_table();
         $grid->attributes['class'] = 'table table-striped mod_exitticket-individual';
-        $grid->head = [get_string('fullname'), get_string('column:status', 'mod_exitticket')];
+        $grid->head = $anonymous
+            ? [get_string('response', 'mod_exitticket')]
+            : [get_string('fullname'), get_string('column:status', 'mod_exitticket')];
         $number = 0;
         foreach ($questions as $question) {
             $title = report::question_title($question, $context);
@@ -121,7 +146,9 @@ if ($table) {
         }
         $viewfullnames = has_capability('moodle/site:viewfullnames', $context);
         foreach ($rows as $row) {
-            $cells = [s(fullname($row, $viewfullnames)), report::status_text($row->status)];
+            $cells = $anonymous
+                ? [$row->number]
+                : [s(fullname($row, $viewfullnames)), report::status_text($row->status)];
             foreach ($questions as $question) {
                 $answer = $row->answers[$question->id] ?? null;
                 $text = $answer ? question_type::instance($question->qtype)->answer_text($question, $answer) : '';

@@ -78,6 +78,17 @@ class ticket {
     }
 
     /**
+     * Says whether a ticket stores its answers with no link to the student.
+     *
+     * @param int $exitticketid The activity instance id.
+     * @return bool
+     */
+    public static function is_anonymous(int $exitticketid): bool {
+        global $DB;
+        return (bool) $DB->get_field('exitticket', 'anonymous', ['id' => $exitticketid], MUST_EXIST);
+    }
+
+    /**
      * Returns a user's attempt.
      *
      * @param int $exitticketid The activity instance id.
@@ -197,15 +208,25 @@ class ticket {
             if ($attempt->status === 'finished') {
                 return false;
             }
+            $anonymous = self::is_anonymous($attempt->exitticketid);
             $transaction = $DB->start_delegated_transaction();
+            // An anonymous response belongs to no attempt. Its answers share a random code, nothing else: no user,
+            // no attempt, no time, so that no report or query can say whose they are.
+            $link = $anonymous ? ['attemptid' => 0, 'responsekey' => bin2hex(random_bytes(16))] : ['attemptid' => $attemptid];
             foreach ($values as $questionid => $value) {
                 $record = question_type::instance($questions[$questionid]->qtype)->answer_record($value);
-                $DB->insert_record('exitticket_answer', $record + ['attemptid' => $attemptid, 'questionid' => $questionid]);
+                $DB->insert_record('exitticket_answer', $record + $link + ['questionid' => $questionid]);
             }
             $attempt->timefinish = self::now();
-            $attempt->duration = max(0, $attempt->timefinish - $attempt->timestart);
-            // The browser's figure can only make the visible time shorter than the server's.
-            $attempt->activetime = $activetime === null ? null : max(0, min($activetime, $attempt->duration));
+            if ($anonymous) {
+                // How long this student took would be one more thing to match against the answers.
+                $attempt->duration = null;
+                $attempt->activetime = null;
+            } else {
+                $attempt->duration = max(0, $attempt->timefinish - $attempt->timestart);
+                // The browser's figure can only make the visible time shorter than the server's.
+                $attempt->activetime = $activetime === null ? null : max(0, min($activetime, $attempt->duration));
+            }
             $attempt->status = 'finished';
             $DB->update_record('exitticket_attempt', $attempt);
             $transaction->allow_commit();

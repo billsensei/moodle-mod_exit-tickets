@@ -24,6 +24,24 @@
 
 $string['addquestion'] = 'Add question';
 $string['alreadysubmitted'] = 'You have already submitted this exit ticket.';
+$string['anonymous'] = 'Anonymous responses';
+$string['anonymous_desc'] = 'Do not keep who gave which answer';
+$string['anonymous_help'] = 'Students still log in, and you can still see who has submitted. But their answers are stored without their name or any link to their account, so neither you nor anyone who reads the report can tell which answers are whose.
+
+In an anonymous ticket:
+* the responses are shown as "Response 1, 2, 3..." in an order that does not follow who submitted first, and only once at least three students have submitted;
+* the report does not show when each student submitted or how long they took;
+* an answer cannot be reset for one student;
+* results cannot be limited to a group, so in separate groups mode only teachers who can access all groups see them.
+
+You cannot change this setting once a student has opened the ticket. Anyone who can read the site\'s database or logs, or who watches the report update as each student submits, may still be able to guess whose answer is whose.';
+$string['anonymousgroups'] = 'This ticket is anonymous, so its answers cannot be limited to a group. Only teachers who can access all groups see them.';
+$string['anonymouslocked'] = 'This cannot be changed now that a student has opened the ticket.';
+$string['anonymousnotbygroup'] = 'Anonymous responses are not split by group: this shows everyone.';
+$string['anonymousnotice'] = 'This ticket is anonymous. Your teacher will see that you submitted it, but not which answers are yours.';
+$string['anonymousreportnote'] = 'This ticket is anonymous. You can see who has submitted, but not which answers are theirs.';
+$string['anonymousticket'] = 'This ticket is anonymous: answers are not linked to names.';
+$string['anonymoustoofew'] = 'Answers appear once at least {$a} students have submitted, so that with only one or two it is not clear whose they are.';
 $string['answeredcount'] = 'Answered: {$a}';
 $string['answeringas'] = 'Answering as: {$a}';
 $string['answeroptional'] = 'Answer optional';
@@ -53,6 +71,7 @@ $string['downloadas'] = 'Download {$a}';
 $string['editquestion'] = 'Edit question';
 $string['editquestions'] = 'Edit questions';
 $string['error:altrequired'] = 'Describe the image for students who cannot see it.';
+$string['error:anonymousreset'] = 'An anonymous ticket cannot be reset for one student: their answers cannot be told apart from the others.';
 $string['error:answerrequired'] = 'Answer this question.';
 $string['error:choose'] = 'Choose from the options shown.';
 $string['error:closebeforeopen'] = 'The closing time must be after the opening time.';
@@ -102,10 +121,13 @@ $string['pluginadministration'] = 'Exit Ticket administration';
 $string['pluginname'] = 'Exit Ticket';
 $string['previewnotice'] = 'Preview: nothing you enter here is saved.';
 $string['print'] = 'Print';
+$string['privacy'] = 'Privacy';
+$string['privacy:anonymousnote'] = 'This ticket is anonymous: your answers are stored without your name or any link to your account, so they cannot be exported or deleted by user.';
 $string['privacy:metadata:exitticket_answer'] = 'The answers a user gave.';
 $string['privacy:metadata:exitticket_answer:answernum'] = 'The number of the chosen option, the scale value, or yes or no.';
 $string['privacy:metadata:exitticket_answer:answertext'] = 'The text typed, or the options chosen in a several-answer question.';
 $string['privacy:metadata:exitticket_answer:questionid'] = 'The question answered.';
+$string['privacy:metadata:exitticket_answer:responsekey'] = 'For an anonymous ticket only: a random code that groups the answers of one response. It is not linked to any user.';
 $string['privacy:metadata:exitticket_attempt'] = 'Each user\'s attempt at an exit ticket.';
 $string['privacy:metadata:exitticket_attempt:activetime'] = 'How many seconds the page was visible.';
 $string['privacy:metadata:exitticket_attempt:duration'] = 'How many seconds passed between opening and submitting.';
@@ -130,6 +152,7 @@ $string['resetanswers'] = 'Delete all exit ticket answers';
 $string['resetconfirm'] = 'Reset the ticket for {$a}? Their answers are deleted and they can answer again. This cannot be undone.';
 $string['resetdone'] = 'The ticket has been reset for {$a}.';
 $string['resetfor'] = 'Reset the ticket for {$a}';
+$string['response'] = 'Response';
 $string['responses'] = 'Responses';
 $string['scalehigh'] = 'Label for 5 (high end)';
 $string['scalelow'] = 'Label for 1 (low end)';

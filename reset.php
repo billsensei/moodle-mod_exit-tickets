@@ -44,6 +44,10 @@ $PAGE->set_url($pageurl);
 $PAGE->set_title(format_string($exitticket->name));
 $PAGE->set_heading(format_string($course->fullname));
 
+if ($exitticket->anonymous) {
+    // Its answers cannot be found, so they would stay behind and be counted twice.
+    throw new moodle_exception('error:anonymousreset', 'mod_exitticket', $reporturl);
+}
 if (!ticket::get_attempt($exitticket->id, $userid)) {
     redirect($reporturl);
 }

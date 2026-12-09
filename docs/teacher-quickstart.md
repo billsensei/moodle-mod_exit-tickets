@@ -7,8 +7,9 @@ you read the results.
 
 In your course, turn editing on, choose **Add an activity or resource**, then **Exit Ticket**.
 Give it a name. Optionally set **Open the ticket** and **Close the ticket** times under
-Availability. Under Activity completion, "Student must submit the exit ticket" is ticked by
-default. Press **Save and display**.
+Availability. Tick **Anonymous responses** under Privacy if you do not want to know who wrote
+which answer (see "Anonymous tickets" below). Under Activity completion, "Student must submit the
+exit ticket" is ticked by default. Press **Save and display**.
 
 ![The settings page for a new Exit Ticket](images/01-add-activity.png)
 
@@ -58,6 +59,34 @@ names, so it is fine to project.
 
 **Individual** shows each student's answers in one table. **Download CSV**, **Excel** or **ODS**
 gives all of it in one file, with one row per student.
+
+## Anonymous tickets
+
+Tick **Anonymous responses** in the ticket's settings when you want honest answers and have no
+need for names. Students still log in, and you still see who has submitted, but their answers are
+stored with no link to their name or account.
+
+![The Anonymous responses setting](images/08-anonymous-setting.png)
+
+- Students are told on the ticket that it is anonymous, instead of seeing their name.
+- **Participants** shows each student as Submitted or not, without the time or how long it took.
+- **Summary**, **Individual** and the downloads show "Response 1, 2, 3..." in an order that does
+  not follow who submitted first. They appear only once at least three students have submitted,
+  so that with one or two it is not obvious whose they are.
+- You cannot reset one student's ticket, because their answers cannot be found.
+- Results cannot be limited to a group. In separate groups mode only teachers who can access all
+  groups see them.
+- You cannot switch the setting once a student has opened the ticket.
+
+What a student sees, and what you see on the **Individual** tab:
+
+![What a student sees on an anonymous ticket](images/10-anonymous-student-phone.png)
+
+![The Individual tab of an anonymous ticket](images/09-anonymous-responses.png)
+
+It is anonymous in the report, not against everything. Someone who can read the site's database
+or logs, or who watches the page update as each student submits, may still guess whose answer is
+whose. For very small classes or sensitive questions, tell students what is and is not hidden.
 
 ## Good to know
 

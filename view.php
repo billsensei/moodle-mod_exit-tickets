@@ -84,6 +84,9 @@ if ($dashboard) {
     ][$availability];
     echo html_writer::tag('p', $status);
     echo html_writer::tag('p', get_string('questioncount', 'mod_exitticket', count($questions)));
+    if ($exitticket->anonymous) {
+        echo html_writer::tag('p', get_string('anonymousticket', 'mod_exitticket'));
+    }
     if (!$questions) {
         echo $OUTPUT->notification(get_string('noquestionswarning', 'mod_exitticket'), 'warning', false);
     }
@@ -168,6 +171,7 @@ $page = new ticket_page($context, $questions, $raw, $errors, [
     'name' => $name,
     'intro' => format_module_intro('exitticket', $exitticket, $cm->id),
     'fullname' => fullname($USER),
+    'anonymous' => (bool) $exitticket->anonymous,
     'closes' => $exitticket->timeclose ? get_string('closeson', 'mod_exitticket', userdate($exitticket->timeclose)) : '',
     'preview' => (bool) $preview,
     'action' => $viewurl->out(false),

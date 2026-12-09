@@ -29,7 +29,7 @@ class backup_exitticket_activity_structure_step extends backup_activity_structur
     #[\Override]
     protected function define_structure() {
         $exitticket = new backup_nested_element('exitticket', ['id'], [
-            'name', 'intro', 'introformat', 'timeopen', 'timeclose', 'completionsubmit', 'timecreated', 'timemodified',
+            'name', 'intro', 'introformat', 'timeopen', 'timeclose', 'completionsubmit', 'anonymous', 'timecreated', 'timemodified',
         ]);
         $questions = new backup_nested_element('questions');
         $question = new backup_nested_element('question', ['id'], [
@@ -43,6 +43,12 @@ class backup_exitticket_activity_structure_step extends backup_activity_structur
         $answers = new backup_nested_element('answers');
         $answer = new backup_nested_element('answer', ['id'], ['questionid', 'answertext', 'answernum']);
 
+        // Answers to an anonymous ticket belong to no attempt, and are kept that way.
+        $anonanswers = new backup_nested_element('anonymousanswers');
+        $anonanswer = new backup_nested_element('anonymousanswer', ['id'], [
+            'questionid', 'responsekey', 'answertext', 'answernum',
+        ]);
+
         // Questions come first, so that restore knows their new ids before it reads answers.
         $exitticket->add_child($questions);
         $questions->add_child($question);
@@ -50,12 +56,23 @@ class backup_exitticket_activity_structure_step extends backup_activity_structur
         $attempts->add_child($attempt);
         $attempt->add_child($answers);
         $answers->add_child($answer);
+        $exitticket->add_child($anonanswers);
+        $anonanswers->add_child($anonanswer);
 
         $exitticket->set_source_table('exitticket', ['id' => backup::VAR_ACTIVITYID]);
         $question->set_source_table('exitticket_question', ['exitticketid' => backup::VAR_PARENTID], 'sortorder, id');
         if ($this->get_setting_value('userinfo')) {
             $attempt->set_source_table('exitticket_attempt', ['exitticketid' => backup::VAR_PARENTID], 'id');
             $answer->set_source_table('exitticket_answer', ['attemptid' => backup::VAR_PARENTID], 'id');
+            // In the order of the random code, not the order they arrived in.
+            $anonanswer->set_source_sql(
+                'SELECT an.id, an.questionid, an.responsekey, an.answertext, an.answernum
+                   FROM {exitticket_answer} an
+                   JOIN {exitticket_question} q ON q.id = an.questionid
+                  WHERE q.exitticketid = ? AND an.attemptid = 0
+               ORDER BY an.responsekey, an.questionid',
+                [backup::VAR_PARENTID]
+            );
         }
 
         $attempt->annotate_ids('user', 'userid');

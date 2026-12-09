@@ -47,21 +47,25 @@ class responses_table extends \table_sql {
      * @param \cm_info $cm The activity.
      * @param int[] $userids The students; must not be empty.
      * @param \moodle_url $url The page's address.
+     * @param bool $anonymous Whether the ticket is anonymous: no times, and no reset, which would need the answers.
      */
-    public function __construct(\cm_info $cm, array $userids, \moodle_url $url) {
+    public function __construct(\cm_info $cm, array $userids, \moodle_url $url, bool $anonymous = false) {
         global $OUTPUT;
         parent::__construct('mod_exitticket_responses');
 
         $context = \core\context\module::instance($cm->id);
         $this->cmid = $cm->id;
-        $this->canreset = has_capability('mod/exitticket:resetattempt', $context);
+        $this->canreset = !$anonymous && has_capability('mod/exitticket:resetattempt', $context);
         [$select, $from, $where, $params, $identity] = report::student_sql($context, $cm->instance, $userids);
 
         $columns = ['fullname' => get_string('fullname')];
         foreach ($identity as $field) {
             $columns[$field] = \core_user\fields::get_display_name($field);
         }
-        foreach (['status', 'timefinish' => 'finished', 'duration'] as $column => $key) {
+        // When they submitted and how long they took are left out of an anonymous ticket: they could be matched
+        // against the order of the answers, or against the log.
+        $shown = $anonymous ? ['status'] : ['status', 'timefinish' => 'finished', 'duration'];
+        foreach ($shown as $column => $key) {
             $columns[is_int($column) ? $key : $column] = get_string('column:' . $key, 'mod_exitticket');
         }
         if ($this->canreset) {

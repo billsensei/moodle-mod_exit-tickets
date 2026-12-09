@@ -65,6 +65,8 @@ See `docs/teacher-quickstart.md` in the repository for a one-page guide with scr
   yes/no, and short text (500 characters). Each question can have one image, audio or video file
   (with alt text and a transcript) and its own text with embedded media.
 - Students must log in. Each student answers once. A teacher can reset one student.
+- Optional anonymous mode: the teacher sees who has submitted, but the answers are stored with no
+  link to the student (see "Anonymous tickets" below).
 - The time from first opening the ticket to pressing Submit is recorded on the server. A ticket
   taking over ten minutes, or with the page hidden for over two, is marked "Idle" in the report.
 - Optional opening and closing times, shown on the course page, calendar and timeline.
@@ -86,6 +88,32 @@ Moodle's "embedded" page layout, so these pages use the standard one, which show
 bar and breadcrumb above the ticket. On the QR code page Moodle's breadcrumb, title and tabs are
 hidden, so the whole code, its address and the student count stay in view when projected.
 
+## Anonymous tickets
+
+Tick **Anonymous responses** in the settings to make a ticket anonymous. Students still log in,
+so only enrolled students can answer, and only once, and the Moodle completion rule still works.
+What changes is where the answers go:
+
+- An anonymous answer is saved with no user, no attempt and no time, only a random code that
+  keeps one response's answers together. The student's own record keeps only that they
+  submitted, and when, not how long they took.
+- The responses are shown as "Response 1, 2, 3..." in the order of those random codes, not the
+  order they arrived in. They are hidden until at least three students have submitted.
+- The Participants tab lists who has submitted, with no times. There is no reset for one
+  student, because their answers cannot be found. Downloads have no names.
+- Results are not split by group, so in separate groups mode only teachers who can access all
+  groups see them.
+- The setting is fixed once a student has opened the ticket.
+- Backup, restore, duplication, course reset and deleting the activity keep to this: anonymous
+  answers are included with user data and removed with it. A user's data export and deletion
+  cover their submission record, but cannot find their answers, because they are not linked to
+  them.
+
+This is anonymous in the report and in the database tables the plugin owns. It does not hide
+what a site administrator can read in Moodle's logs (who submitted, and when), and a teacher
+who reloads the report after each student submits can notice which response is new. Tell
+students what is and is not hidden, especially in a small class.
+
 ## Capabilities
 
 | Capability | Default roles |
@@ -104,7 +132,8 @@ Adding and editing questions needs `moodle/course:manageactivities`.
 - Once any student has started, a question's type, options and scale labels cannot change and
   questions cannot be deleted (their text and media can).
 - Uploaded media must be a format browsers can play (for example JPG, PNG, MP3, M4A, MP4).
-- There is no anonymous mode.
+- Anonymity is a setting of the ticket, chosen before students start. A ticket cannot be
+  made anonymous, or named, afterwards.
 
 ## Uninstall
 

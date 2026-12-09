@@ -36,6 +36,18 @@ class report {
     /** @var int So is one where the page was hidden for longer than this many seconds. */
     const IDLE_HIDDEN_SECONDS = 120;
 
+    /** @var int Anonymous answers are shown only once this many students have submitted, so that with one or two it is not obvious whose they are. */
+    const MIN_ANONYMOUS_RESPONSES = 3;
+
+    /** @var string Anonymous results can be shown. */
+    const ANONYMOUS_OK = 'ok';
+
+    /** @var string Too few students have submitted. */
+    const ANONYMOUS_TOO_FEW = 'toofew';
+
+    /** @var string Answers cannot be split by group, so a teacher who may see only their own groups sees none. */
+    const ANONYMOUS_GROUPS = 'groups';
+
     /**
      * Says whether the student probably walked away with the page open.
      *
@@ -136,6 +148,58 @@ class report {
     }
 
     /**
+     * The responses to an anonymous ticket, in an order that does not follow who submitted first.
+     *
+     * @param int $exitticketid The activity instance id.
+     * @return \stdClass[] One per response, numbered from 1, each with an answers array by question id.
+     */
+    public static function anonymous_rows(int $exitticketid): array {
+        global $DB;
+
+        $answers = $DB->get_recordset_sql(
+            "SELECT an.id, an.questionid, an.answertext, an.answernum, an.responsekey
+               FROM {exitticket_answer} an
+               JOIN {exitticket_question} q ON q.id = an.questionid
+              WHERE q.exitticketid = ? AND an.attemptid = 0
+           ORDER BY an.responsekey, an.questionid",
+            [$exitticketid]
+        );
+        $rows = [];
+        foreach ($answers as $answer) {
+            if (!isset($rows[$answer->responsekey])) {
+                $rows[$answer->responsekey] = (object) ['number' => count($rows) + 1, 'answers' => []];
+            }
+            $rows[$answer->responsekey]->answers[$answer->questionid] = $answer;
+        }
+        $answers->close();
+        return array_values($rows);
+    }
+
+    /**
+     * Whether the current user may see an anonymous ticket's results.
+     *
+     * @param \cm_info $cm The activity.
+     * @param \context_module $context The activity context.
+     * @return string One of the ANONYMOUS_ constants.
+     */
+    public static function anonymous_access(\cm_info $cm, \context_module $context): string {
+        global $DB;
+
+        // The answers have no user, so they cannot be limited to a group.
+        if (groups_get_activity_groupmode($cm) == SEPARATEGROUPS && !has_capability('moodle/site:accessallgroups', $context)) {
+            return self::ANONYMOUS_GROUPS;
+        }
+        $count = $DB->count_records_sql(
+            "SELECT COUNT(DISTINCT an.responsekey)
+               FROM {exitticket_answer} an
+               JOIN {exitticket_question} q ON q.id = an.questionid
+              WHERE q.exitticketid = ? AND an.attemptid = 0",
+            [$cm->instance]
+        );
+        return $count < self::MIN_ANONYMOUS_RESPONSES ? self::ANONYMOUS_TOO_FEW : self::ANONYMOUS_OK;
+    }
+
+    /**
      * Counts the answers to each question.
      *
      * @param \stdClass[] $questions The ticket's questions.
@@ -232,6 +296,32 @@ class report {
     }
 
     /**
+     * Column headings and rows for the download of an anonymous ticket.
+     *
+     * @param \context_module $context The activity context.
+     * @param int $exitticketid The activity instance id.
+     * @param \stdClass[] $questions The ticket's questions.
+     * @return array The headings, and a list of rows in the same order.
+     */
+    public static function export_anonymous(\context_module $context, int $exitticketid, array $questions): array {
+        $columns = [get_string('response', 'mod_exitticket')];
+        $number = 0;
+        foreach ($questions as $question) {
+            $columns[] = trim('Q' . ++$number . ': ' . self::question_title($question, $context), ': ');
+        }
+        $data = [];
+        foreach (self::anonymous_rows($exitticketid) as $row) {
+            $record = [$row->number];
+            foreach ($questions as $question) {
+                $answer = $row->answers[$question->id] ?? null;
+                $record[] = $answer ? question_type::instance($question->qtype)->answer_text($question, $answer) : '';
+            }
+            $data[] = $record;
+        }
+        return [$columns, $data];
+    }
+
+    /**
      * Deletes one student's attempt and answers, so they can answer again.
      *
      * @param int $exitticketid The activity instance id.
@@ -241,6 +331,10 @@ class report {
     public static function reset(int $exitticketid, int $userid): bool {
         global $DB;
 
+        // The answers cannot be found, so they would stay and be counted twice.
+        if (ticket::is_anonymous($exitticketid)) {
+            throw new \moodle_exception('error:anonymousreset', 'mod_exitticket');
+        }
         $attempt = ticket::get_attempt($exitticketid, $userid);
         if (!$attempt) {
             return false;

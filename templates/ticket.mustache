@@ -24,6 +24,7 @@
         "name": "Today's exit ticket",
         "intro": "",
         "fullname": "Taro Yamada",
+        "anonymous": false,
         "closes": "",
         "preview": false,
         "action": "#",
@@ -50,7 +51,12 @@
     {{#preview}}
         <div class="alert alert-info">{{#str}} previewnotice, mod_exitticket {{/str}}</div>
     {{/preview}}
-    <p class="fw-bold">{{#str}} answeringas, mod_exitticket, {{fullname}} {{/str}}</p>
+    {{#anonymous}}
+        <p class="fw-bold">{{#str}} anonymousnotice, mod_exitticket {{/str}}</p>
+    {{/anonymous}}
+    {{^anonymous}}
+        <p class="fw-bold">{{#str}} answeringas, mod_exitticket, {{fullname}} {{/str}}</p>
+    {{/anonymous}}
     {{#closes}}<p>{{closes}}</p>{{/closes}}
     {{{intro}}}
     {{#haserrors}}

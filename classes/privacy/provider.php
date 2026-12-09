@@ -44,7 +44,7 @@ class provider implements
     public static function get_metadata(collection $collection): collection {
         $tables = [
             'exitticket_attempt' => ['userid', 'timestart', 'timefinish', 'duration', 'activetime', 'status'],
-            'exitticket_answer' => ['questionid', 'answertext', 'answernum'],
+            'exitticket_answer' => ['questionid', 'answertext', 'answernum', 'responsekey'],
         ];
         foreach ($tables as $table => $fields) {
             $strings = [];
@@ -132,6 +132,10 @@ class provider implements
                 'status' => $attempt->status,
                 'answers' => $answers,
             ];
+            if ($DB->get_field('exitticket', 'anonymous', ['id' => $instanceid])) {
+                // The answers were stored with no link to the student, so there is nothing of theirs to export.
+                $data->attempt->note = get_string('privacy:anonymousnote', 'mod_exitticket');
+            }
             writer::with_context($context)->export_data([], $data);
             helper::export_context_files($context, $user);
         }
@@ -155,8 +159,15 @@ class provider implements
 
     #[\Override]
     public static function delete_data_for_all_users_in_context(\context $context) {
+        global $DB;
         if ($instanceid = self::instance_id($context)) {
             self::delete_attempts('exitticketid = ?', [$instanceid]);
+            // Answers to an anonymous ticket belong to no attempt.
+            $DB->delete_records_select(
+                'exitticket_answer',
+                'attemptid = 0 AND questionid IN (SELECT id FROM {exitticket_question} WHERE exitticketid = ?)',
+                [$instanceid]
+            );
         }
     }
 
