@@ -970,3 +970,50 @@ could be heard, and the video and the colour pattern were seen clearly.
 
 ### Not verified
 - Moodle 5.2 and 5.3.
+
+## Phase 4: reports and export (2026-12-09, 0.5.0)
+
+No database changes.
+
+### Choices and differences from the plan
+- One download for all three tabs: a row per student with status, times, seconds taken, idle
+  mark and every answer. CSV, Excel and ODS only, because core's HTML and PDF writers print
+  values unescaped.
+- Only the Participants tab uses `table_sql` (50 a page). Individual shows everyone and scrolls
+  sideways.
+- "Idle": more than 600 seconds, or the page hidden for more than 120 seconds. The second rule
+  has no effect until `activetime` is recorded (Phase 5); its help text then needs updating.
+- The report lists current students, the same people as the submitted count. Someone no longer
+  enrolled is left out, although their attempt is still stored.
+- Written answers in Summary carry no names.
+- The `attempt_reset` and `report_viewed` events are Phase 5.
+
+### Checks
+```
+$ vendor/bin/phpunit --testsuite mod_exitticket_testsuite
+OK (41 tests, 129 assertions)
+$ vendor/bin/behat ... --tags=@mod_exitticket     # ~/test/behat-logs/exitticket-phase4.log
+15 scenarios (15 passed)
+222 steps (222 passed)
+$ vendor/bin/behat ... tests/behat/report.feature # after adding the group scenario
+3 scenarios (3 passed)
+57 steps (57 passed)
+```
+moodle-plugin-ci phplint, phpcs (0 warnings, after one long line), savepoints, validate,
+mustache and grunt: exit 0. local_moodlecheck: no findings. phpmd: exit 0, with notes on unused
+parameters, the short class name `qr`, 12 public methods in `question_type` and the complexity
+of `report::export()`.
+
+### Demo site (30 fake students added to the one demo student)
+```
+Participants rows 31: Submitted 25, In progress 3, Not started 3
+CSV: starts with a UTF-8 byte order mark, 31 rows, Japanese names and answers intact
+Idle: two rows (911 and 922 seconds)
+Submitted at - Started at = seconds taken: 0 mismatches
+download=csv, excel, ods: files; download=html: the report page, no file
+```
+The fake accounts are `fake01` to `fake30` (no login). Their times were set by the seed script.
+
+### Not verified
+- Opening the CSV or Excel file in Microsoft Excel (the phase's "Done when").
+- Moodle 5.2 and 5.3.

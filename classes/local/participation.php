@@ -29,16 +29,14 @@ namespace mod_exitticket\local;
  */
 class participation {
     /**
-     * Counts the students the current user may see, following the activity's group setting.
+     * The students the current user may see, following the activity's group setting.
      *
      * Students are people with an active enrolment, the submit capability and access to the activity.
      *
      * @param \cm_info $cm The activity.
-     * @return \stdClass|null Fields submitted and total; null if the user is in no group they may see.
+     * @return int[]|null User ids; null if the user is in no group they may see.
      */
-    public static function count(\cm_info $cm): ?\stdClass {
-        global $DB;
-
+    public static function students(\cm_info $cm): ?array {
         $context = \core\context\module::instance($cm->id);
         $groupid = (int) groups_get_activity_group($cm, true);
         if (
@@ -49,10 +47,25 @@ class participation {
         }
 
         $users = get_enrolled_users($context, 'mod/exitticket:submit', $groupid, 'u.id', null, 0, 0, true);
-        $users = (new \core_availability\info_module($cm))->filter_user_list($users);
-        $result = (object) ['submitted' => 0, 'total' => count($users)];
-        if ($users) {
-            [$insql, $params] = $DB->get_in_or_equal(array_keys($users), SQL_PARAMS_NAMED);
+        return array_keys((new \core_availability\info_module($cm))->filter_user_list($users));
+    }
+
+    /**
+     * Counts how many of those students have submitted.
+     *
+     * @param \cm_info $cm The activity.
+     * @return \stdClass|null Fields submitted and total; null if the user is in no group they may see.
+     */
+    public static function count(\cm_info $cm): ?\stdClass {
+        global $DB;
+
+        $userids = self::students($cm);
+        if ($userids === null) {
+            return null;
+        }
+        $result = (object) ['submitted' => 0, 'total' => count($userids)];
+        if ($userids) {
+            [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
             $params += ['exitticketid' => $cm->instance, 'status' => 'finished'];
             $result->submitted = $DB->count_records_select(
                 'exitticket_attempt',

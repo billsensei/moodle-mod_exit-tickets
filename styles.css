@@ -137,6 +137,32 @@
     }
 }
 
+/* The report. */
+.mod_exitticket-summary {
+    max-width: 40rem;
+    overflow-wrap: anywhere;
+}
+
+.mod_exitticket-bar {
+    height: 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.25rem;
+}
+
+.mod_exitticket-bar span {
+    display: block;
+    height: 100%;
+    background-color: var(--bs-primary);
+}
+
+.mod_exitticket-written {
+    white-space: pre-line;
+}
+
+.mod_exitticket-individual td {
+    min-width: 8rem;
+}
+
 /* The projected QR code: as large as fits with its address and buttons. */
 .mod_exitticket-qrpage {
     padding: 0.5rem;

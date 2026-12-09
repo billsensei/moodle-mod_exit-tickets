@@ -84,6 +84,8 @@ if ($dashboard) {
             : get_string('nogroup', 'mod_exitticket'));
         $url = new moodle_url('/mod/exitticket/qr.php', ['id' => $cm->id]);
         echo html_writer::link($url, get_string('showqr', 'mod_exitticket'), ['class' => 'btn btn-primary me-2']);
+        $url = new moodle_url('/mod/exitticket/report.php', ['id' => $cm->id]);
+        echo html_writer::link($url, get_string('viewresponses', 'mod_exitticket'), ['class' => 'btn btn-secondary me-2']);
     }
     if ($canmanage) {
         $url = new moodle_url('/mod/exitticket/edit_questions.php', ['id' => $cm->id]);

@@ -1,5 +1,7 @@
-# Changes in 0.4.0
+# Changes in 0.5.0
 
-- A QR code page to project at the end of class, with the ticket's address, a count of
-  students who have submitted, and Copy link and Print buttons.
-- The teacher's page shows the submitted count. Both counts follow the activity's group setting.
+- A responses report with three tabs: Participants (status, time submitted, time taken and an
+  "Idle" mark), Summary (counts and bars for each question, and the written answers) and
+  Individual (every student's answers). It follows the activity's group setting.
+- Download of all responses as CSV, Excel or ODS.
+- Teachers who can reset attempts can let one student answer again.

@@ -70,3 +70,8 @@ Paths are under `public/`. 5.2 and 5.3 still need checking for anything used.
   draws its own SVG from `getBarcodeArray()`.
 - `lib/amd/src/copy_to_clipboard.js`: importing it is enough; it works on `data-action="copytoclipboard"`
   and falls back to `execCommand` on plain http.
+
+## Found in Phase 4
+- `dataformat/html` and `dataformat/pdf` writers print cell values and headings unescaped.
+- `lib/classes/dataformat/spout_base.php` applies `escape_spreadsheet_formula()` to every data
+  cell (not to headings), so CSV, Excel and ODS need no escaping of our own.

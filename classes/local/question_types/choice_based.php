@@ -28,13 +28,10 @@ namespace mod_exitticket\local\question_types;
  * A question answered by picking one of a fixed set of values.
  */
 abstract class choice_based extends question_type {
-    /**
-     * The values a student can pick.
-     *
-     * @param \stdClass $question A question record.
-     * @return array Stored number to label.
-     */
-    abstract public function choices(\stdClass $question): array;
+    #[\Override]
+    public function chosen(\stdClass $answer): array {
+        return $answer->answernum === null ? [] : [(int) $answer->answernum];
+    }
 
     /**
      * Says whether a raw value is one of the choices.

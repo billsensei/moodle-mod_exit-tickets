@@ -54,6 +54,11 @@ class multiselect extends multichoice {
     }
 
     #[\Override]
+    public function chosen(\stdClass $answer): array {
+        return json_decode($answer->answertext ?? '[]', true);
+    }
+
+    #[\Override]
     public function export_inputs(\stdClass $question, mixed $raw): array {
         $data = parent::export_inputs($question, null);
         foreach ($data['choices'] as &$choice) {

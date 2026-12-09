@@ -109,6 +109,41 @@ abstract class question_type {
     abstract public function answer_record(mixed $value): array;
 
     /**
+     * The fixed values a student picks from.
+     *
+     * @param \stdClass $question A question record.
+     * @return array Stored number to label; empty for a written answer.
+     */
+    public function choices(\stdClass $question): array {
+        return [];
+    }
+
+    /**
+     * The values picked in a stored answer.
+     *
+     * @param \stdClass $answer An answer record.
+     * @return int[] Keys of choices().
+     */
+    public function chosen(\stdClass $answer): array {
+        return [];
+    }
+
+    /**
+     * A stored answer as plain text.
+     *
+     * @param \stdClass $question A question record.
+     * @param \stdClass $answer An answer record.
+     * @return string
+     */
+    public function answer_text(\stdClass $question, \stdClass $answer): string {
+        $choices = $this->choices($question);
+        if (!$choices) {
+            return (string) $answer->answertext;
+        }
+        return implode('; ', array_map(fn($value) => $choices[$value], $this->chosen($answer)));
+    }
+
+    /**
      * Template data for the answer inputs, keeping what the student entered.
      *
      * @param \stdClass $question A question record.
