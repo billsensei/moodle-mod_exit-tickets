@@ -1146,6 +1146,6 @@ The README's steps were corrected after this run to match Moodle's pages; the fi
 from the one tested only in `README.md`.
 
 ### Not done
-- Plugin tests were not rerun on 5.3 after the 0.9.0 bump (code unchanged; 5.1 rerun: see below).
+- After the 0.9.0 bump, PHPUnit (48 tests) and the code checks were rerun on 5.1 only, not on 5.3 (the code did not change).
 - 1.0.0 follows a pilot class, as planned.
 - No GitHub repository exists, so there is no release or CI.
