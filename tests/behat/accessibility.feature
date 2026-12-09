@@ -57,7 +57,7 @@ Feature: Exit ticket pages are accessible
     And I am on the "Ticket" "exitticket activity" page
     And I click on "Edit questions" "link" in the "region-main" "region"
     And the page should meet accessibility standards
-    And I click on "Edit 1" "link"
+    And I click on "Edit question 1" "link"
     And I should see "Question type"
     And the page should meet accessibility standards
 

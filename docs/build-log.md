@@ -1316,3 +1316,10 @@ settings form, and, with dark mode set (it does nothing before 5.3), the partici
 pages of an anonymous ticket with three responses. Passes on 5.1 and 5.3. A deliberate break (an image with no
 alt text in the anonymous notice) failed it with axe `image-alt`. Not covered: keyboard, screen reader and phone
 use, which are still manual checks. No plugin code or version change.
+
+## Clearer link names in the question list (2026-12-10)
+The hidden part of the Edit, Move up, Move down and Delete links in `templates/edit_questions.mustache` was a bare
+number ("Edit 1"); it now reads "question 1" (new string `questionnumbersuffix`), so a screen reader says
+"Edit question 1". The visible text is unchanged, so it still matches the accessible name. Behat link names updated
+in three features. Both versions: 30 scenarios / 507 steps, phplint, phpcs, validate, mustache, grunt pass. Listed
+under "Unreleased" in `changelog.md`; `CHANGES.md` (one file per release) will be written at the next version bump.

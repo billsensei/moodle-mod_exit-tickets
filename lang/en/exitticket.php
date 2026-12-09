@@ -144,6 +144,7 @@ $string['qtype_shorttext'] = 'Short text';
 $string['qtype_yesno'] = 'Yes / No';
 $string['questioncount'] = 'Questions: {$a}';
 $string['questionnumber'] = 'Question {$a}';
+$string['questionnumbersuffix'] = 'question {$a}';
 $string['questionof'] = 'Question {$a->number} of {$a->total}';
 $string['questiontext'] = 'Question text';
 $string['questiontype'] = 'Question type';

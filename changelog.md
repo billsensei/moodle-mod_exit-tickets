@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Accessibility: the links in the question list are now named "Edit question 1", "Move up question 1", "Move down question 1" and "Delete question 1" for screen readers (new string `questionnumbersuffix`). Only the hidden part of the link text changed.
+
 ## 1.1.0 (2026-12-09)
 
 - New: **Anonymous responses** setting. The teacher still sees who has submitted, but the answers are stored with no link to the student: no user, no attempt, no time, only a random code that groups one response. Responses show as "Response 1, 2, 3..." in an order that does not follow who submitted first, and only once at least three students have submitted.

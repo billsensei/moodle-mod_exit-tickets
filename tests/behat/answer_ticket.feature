@@ -95,4 +95,4 @@ Feature: Answer an Exit Ticket
     And the "Submit" "button" should be disabled
     And I am on the "Ticket 1" "exitticket activity" page
     And I click on "Edit questions" "link" in the "region-main" "region"
-    And "Delete 1" "link" should exist
+    And "Delete question 1" "link" should exist

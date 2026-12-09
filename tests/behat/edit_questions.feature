@@ -60,13 +60,13 @@ Feature: Write the questions of an Exit Ticket
       | Ticket 1   | Bravo question  |
     And I am on the "Ticket 1" "exitticket activity" page logged in as "teacher1"
     And I click on "Edit questions" "link" in the "region-main" "region"
-    When I click on "Move down 1" "link"
+    When I click on "Move down question 1" "link"
     Then "Bravo question" "text" should appear before "Alpha question" "text"
-    And I click on "Edit 1" "link"
+    And I click on "Edit question 1" "link"
     And I set the field "Question text" to "Charlie question"
     And I press "Save changes"
     And I should see "Charlie question"
-    And I click on "Delete 1" "link"
+    And I click on "Delete question 1" "link"
     And I press "Continue"
     And I should not see "Charlie question"
     And I should see "Alpha question"
@@ -81,7 +81,7 @@ Feature: Write the questions of an Exit Ticket
     And I am on the "Ticket 1" "exitticket activity" page logged in as "teacher1"
     When I click on "Edit questions" "link" in the "region-main" "region"
     Then I should see "Questions cannot be deleted"
-    And "Delete 1" "link" should not exist
-    And I click on "Edit 1" "link"
+    And "Delete question 1" "link" should not exist
+    And I click on "Edit question 1" "link"
     And I should see "earlier answers may no longer match the question"
     And "select[name=qtype]" "css_element" should not exist
