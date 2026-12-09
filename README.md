@@ -23,10 +23,13 @@ You need to be a site administrator.
 
 1. Download `mod_exitticket_0.9.0.zip`. Do not unzip it.
 2. Go to **Site administration > Plugins > Install plugins**.
-3. Drop the zip into the file box. Moodle should show the plugin type "Activity module (mod)".
-   If it does not, press **Show more...** and choose it.
-4. Press **Install plugin from the ZIP file**, then **Continue**, and follow the upgrade pages
-   (**Upgrade Moodle database now**, then **Continue**).
+3. Press **Choose a file...**, then **Upload a file**, choose the zip and press
+   **Upload this file**. (If Moodle does not pick the plugin type by itself, press **Show more...**
+   and choose "Activity module (mod)".)
+4. Press **Install plugin from the ZIP file**. Moodle checks the file and says
+   "Validating mod_exitticket ... OK"; it also warns that the plugin is a beta, which is expected.
+   Press **Continue**. On the pages that follow, press **Continue**, then
+   **Upgrade Moodle database now**, then **Continue**.
 
 ### By copying the folder
 
