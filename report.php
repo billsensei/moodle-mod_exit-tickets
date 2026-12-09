@@ -59,6 +59,9 @@ $formats = array_intersect_key(
     ['csv' => 'CSV', 'excel' => 'Excel', 'ods' => 'ODS'],
     \core\plugininfo\dataformat::get_enabled_plugins()
 );
+$event = \mod_exitticket\event\report_viewed::create(['context' => $context]);
+$event->trigger();
+
 if (isset($formats[$download]) && $userids) {
     [$columns, $data] = report::export($context, $exitticket->id, $questions, $userids);
     \core\dataformat::download_data(clean_filename($name . '-responses'), $download, $columns, $data);

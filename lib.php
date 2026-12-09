@@ -35,8 +35,9 @@ function exitticket_supports($feature) {
         FEATURE_MOD_INTRO => true,
         FEATURE_SHOW_DESCRIPTION => true,
         FEATURE_COMPLETION_TRACKS_VIEWS => true,
+        FEATURE_COMPLETION_HAS_RULES => true,
         FEATURE_GRADE_HAS_GRADE => false,
-        FEATURE_BACKUP_MOODLE2 => false,
+        FEATURE_BACKUP_MOODLE2 => true,
         FEATURE_MOD_PURPOSE => MOD_PURPOSE_COMMUNICATION,
         default => null,
     };
@@ -53,7 +54,9 @@ function exitticket_add_instance($data) {
 
     $data->timecreated = time();
     $data->timemodified = $data->timecreated;
-    return $DB->insert_record('exitticket', $data);
+    $data->id = $DB->insert_record('exitticket', $data);
+    exitticket_update_calendar($data, $data->coursemodule);
+    return $data->id;
 }
 
 /**
@@ -67,7 +70,9 @@ function exitticket_update_instance($data) {
 
     $data->id = $data->instance;
     $data->timemodified = time();
-    return $DB->update_record('exitticket', $data);
+    $DB->update_record('exitticket', $data);
+    exitticket_update_calendar($data, $data->coursemodule);
+    return true;
 }
 
 /**
@@ -82,6 +87,7 @@ function exitticket_delete_instance($id) {
     if (!$DB->record_exists('exitticket', ['id' => $id])) {
         return false;
     }
+    $DB->delete_records('event', ['modulename' => 'exitticket', 'instance' => $id]);
     // Core removes the files when it deletes the activity's context.
     $DB->delete_records_select(
         'exitticket_answer',
@@ -164,4 +170,203 @@ function exitticket_extend_settings_navigation(settings_navigation $settings, na
             'mod_exitticket_report'
         );
     }
+}
+
+/**
+ * Creates, moves or removes the calendar entries for the opening and closing times.
+ *
+ * @param stdClass $exitticket The activity record, with id, course, name, timeopen and timeclose.
+ * @param int $cmid The course module id.
+ */
+function exitticket_update_calendar(stdClass $exitticket, int $cmid): void {
+    global $CFG, $DB;
+    require_once($CFG->dirroot . '/calendar/lib.php');
+
+    $record = $DB->get_record('exitticket', ['id' => $exitticket->id], '*', MUST_EXIST);
+    $visible = $DB->get_field('course_modules', 'visible', ['id' => $cmid]);
+    foreach (['open' => (int) $record->timeopen, 'close' => (int) $record->timeclose] as $type => $time) {
+        $conditions = ['modulename' => 'exitticket', 'instance' => $record->id, 'eventtype' => $type];
+        // Not matched on user: core records the creator on the entry.
+        $id = $DB->get_field('event', 'id', $conditions);
+        if (!$time) {
+            if ($id) {
+                calendar_event::load($id)->delete();
+            }
+            continue;
+        }
+        // Only one entry asks the student to act: the closing time, or the opening time if there is none.
+        $action = $type === 'close' || !$record->timeclose;
+        $data = (object) [
+            'name' => get_string('calendar:' . $type, 'mod_exitticket', $record->name),
+            'description' => format_module_intro('exitticket', $record, $cmid, false),
+            'format' => FORMAT_HTML,
+            'type' => $action ? CALENDAR_EVENT_TYPE_ACTION : CALENDAR_EVENT_TYPE_STANDARD,
+            'timestart' => $time,
+            'timesort' => $time,
+            'timeduration' => 0,
+            'visible' => $visible,
+        ];
+        if ($id) {
+            calendar_event::load($id)->update($data, false);
+        } else {
+            $data->courseid = $record->course;
+            $data->groupid = 0;
+            $data->userid = 0;
+            calendar_event::create((object) ((array) $data + $conditions), false);
+        }
+    }
+
+    $expected = $DB->get_field('course_modules', 'completionexpected', ['id' => $cmid]);
+    \core_completion\api::update_completion_date_event($cmid, 'exitticket', $record, $expected ?: null);
+}
+
+/**
+ * Rebuilds the calendar entries, for example after a restore.
+ *
+ * @param int $courseid A course, or 0 for all.
+ * @param stdClass|int|null $instance One activity.
+ * @param stdClass|null $cm Its course module.
+ * @return bool
+ */
+function exitticket_refresh_events($courseid = 0, $instance = null, $cm = null) {
+    global $DB;
+
+    if ($instance) {
+        $instances = [is_object($instance) ? $instance : $DB->get_record('exitticket', ['id' => $instance], '*', MUST_EXIST)];
+    } else {
+        $instances = $DB->get_records('exitticket', $courseid ? ['course' => $courseid] : []);
+    }
+    foreach ($instances as $exitticket) {
+        $module = get_coursemodule_from_instance('exitticket', $exitticket->id, $exitticket->course);
+        if ($module) {
+            exitticket_update_calendar($exitticket, $module->id);
+        }
+    }
+    return true;
+}
+
+/**
+ * Offers a student the "answer" link for a calendar entry on the timeline.
+ *
+ * @param calendar_event $event The calendar entry.
+ * @param \core_calendar\action_factory $factory Makes the action.
+ * @param int $userid The user, or 0 for the current one.
+ * @return \core_calendar\local\event\entities\action_interface|null
+ */
+function mod_exitticket_core_calendar_provide_event_action(
+    calendar_event $event,
+    \core_calendar\action_factory $factory,
+    int $userid = 0
+) {
+    global $USER;
+
+    $userid = $userid ?: $USER->id;
+    $cm = get_fast_modinfo($event->courseid, $userid)->instances['exitticket'][$event->instance];
+    if (!$cm->uservisible || !has_capability('mod/exitticket:submit', $cm->context, $userid, false)) {
+        return null;
+    }
+    $attempt = \mod_exitticket\local\ticket::get_attempt($event->instance, $userid);
+    $now = \core\di::get(\core\clock::class)->time();
+    $closes = $cm->customdata['timeclose'] ?? 0;
+    if (($attempt && $attempt->status === 'finished') || ($closes && $closes <= $now)) {
+        return null;
+    }
+    return $factory->create_instance(
+        get_string('answerticket', 'mod_exitticket'),
+        new moodle_url('/mod/exitticket/view.php', ['id' => $cm->id]),
+        1,
+        ($cm->customdata['timeopen'] ?? 0) <= $now
+    );
+}
+
+/**
+ * Information cached for the course page: completion rule and dates.
+ *
+ * @param stdClass $coursemodule The course module.
+ * @return cached_cm_info|false
+ */
+function exitticket_get_coursemodule_info($coursemodule) {
+    global $DB;
+
+    $fields = 'id, name, intro, introformat, timeopen, timeclose, completionsubmit';
+    $exitticket = $DB->get_record('exitticket', ['id' => $coursemodule->instance], $fields);
+    if (!$exitticket) {
+        return false;
+    }
+    $info = new cached_cm_info();
+    $info->name = $exitticket->name;
+    if ($coursemodule->showdescription) {
+        $info->content = format_module_intro('exitticket', $exitticket, $coursemodule->id, false);
+    }
+    if ($coursemodule->completion == COMPLETION_TRACKING_AUTOMATIC) {
+        $info->customdata['customcompletionrules']['completionsubmit'] = $exitticket->completionsubmit;
+    }
+    foreach (['timeopen', 'timeclose'] as $field) {
+        if ($exitticket->$field) {
+            $info->customdata[$field] = (int) $exitticket->$field;
+        }
+    }
+    return $info;
+}
+
+/**
+ * Adds the exit ticket option to the course reset form.
+ *
+ * @param MoodleQuickForm $mform The form.
+ */
+function exitticket_reset_course_form_definition(&$mform) {
+    $mform->addElement('header', 'exitticketheader', get_string('modulenameplural', 'mod_exitticket'));
+    $mform->addElement('advcheckbox', 'reset_exitticket', get_string('resetanswers', 'mod_exitticket'));
+}
+
+/**
+ * Course reset defaults.
+ *
+ * @param stdClass $course The course.
+ * @return array
+ */
+function exitticket_reset_course_form_defaults($course) {
+    return ['reset_exitticket' => 1];
+}
+
+/**
+ * Deletes all attempts and answers in a course, keeping the questions, and moves the dates.
+ *
+ * @param stdClass $data The reset form's data.
+ * @return array What was done.
+ */
+function exitticket_reset_userdata($data) {
+    global $DB;
+
+    $component = get_string('modulenameplural', 'mod_exitticket');
+    $status = [];
+    if (!empty($data->reset_exitticket)) {
+        $attempts = 'SELECT a.id FROM {exitticket_attempt} a JOIN {exitticket} e ON e.id = a.exitticketid WHERE e.course = ?';
+        $DB->delete_records_select('exitticket_answer', "attemptid IN ($attempts)", [$data->courseid]);
+        $DB->delete_records_select(
+            'exitticket_attempt',
+            'exitticketid IN (SELECT id FROM {exitticket} WHERE course = ?)',
+            [$data->courseid]
+        );
+        $status[] = ['component' => $component, 'item' => get_string('resetanswers', 'mod_exitticket'), 'error' => false];
+    }
+    if ($data->timeshift) {
+        shift_course_mod_dates('exitticket', ['timeopen', 'timeclose'], $data->timeshift, $data->courseid);
+        exitticket_refresh_events($data->courseid);
+        $status[] = ['component' => $component, 'item' => get_string('date'), 'error' => false];
+    }
+    return $status;
+}
+
+/**
+ * Describes the completion rule where the course's rules are listed.
+ *
+ * @param cm_info|stdClass $cm With completion and customdata.
+ * @return string[]
+ */
+function mod_exitticket_get_completion_active_rule_descriptions($cm) {
+    if ($cm->completion != COMPLETION_TRACKING_AUTOMATIC || empty($cm->customdata['customcompletionrules']['completionsubmit'])) {
+        return [];
+    }
+    return [get_string('completiondetail:submit', 'mod_exitticket')];
 }

@@ -75,3 +75,9 @@ Paths are under `public/`. 5.2 and 5.3 still need checking for anything used.
 - `dataformat/html` and `dataformat/pdf` writers print cell values and headings unescaped.
 - `lib/classes/dataformat/spout_base.php` applies `escape_spreadsheet_formula()` to every data
   cell (not to headings), so CSV, Excel and ODS need no escaping of our own.
+
+## Found in Phase 5
+- `calendar_event::create()` records the current user on the entry, so look entries up without `userid`.
+- `backup/moodle2/restore_stepslib.php`: action calendar entries are not copied; the queued
+  `refresh_mod_calendar_events_task` calls `<modname>_refresh_events()`.
+- `lib/gradelib.php`, `grade_course_reset()`: warns in a course with no grade items.

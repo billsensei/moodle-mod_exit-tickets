@@ -91,6 +91,38 @@ class ticket {
     }
 
     /**
+     * Updates a student's completion after their attempt changes.
+     *
+     * @param int $exitticketid The activity instance id.
+     * @param int $userid The student.
+     * @param bool $submitted Whether the student now has a submitted attempt.
+     */
+    public static function update_completion(int $exitticketid, int $userid, bool $submitted): void {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+
+        [$course, $cm] = get_course_and_cm_from_instance($exitticketid, 'exitticket');
+        $completion = new \completion_info($course);
+        if ($completion->is_enabled($cm) == COMPLETION_TRACKING_AUTOMATIC) {
+            // The constants exist only once the library above is loaded, so callers pass a boolean.
+            $completion->update_state($cm, $submitted ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE, $userid);
+        }
+    }
+
+    /**
+     * Records something that happened to an attempt.
+     *
+     * @param string $class The event class.
+     * @param \stdClass $attempt The attempt.
+     */
+    private static function trigger(string $class, \stdClass $attempt): void {
+        [, $cm] = get_course_and_cm_from_instance($attempt->exitticketid, 'exitticket');
+        $event = $class::create(['context' => \core\context\module::instance($cm->id), 'objectid' => $attempt->id]);
+        $event->add_record_snapshot('exitticket_attempt', $attempt);
+        $event->trigger();
+    }
+
+    /**
      * Returns the user's attempt, starting the timer if there is none yet.
      *
      * @param int $exitticketid The activity instance id.
@@ -110,6 +142,7 @@ class ticket {
                 'timestart' => self::now(),
                 'status' => 'inprogress',
             ]);
+            self::trigger(\mod_exitticket\event\attempt_started::class, self::get_attempt($exitticketid, $userid));
         } catch (\dml_write_exception $e) {
             // Two tabs opened at once: the unique index let only one through.
             if (!self::get_attempt($exitticketid, $userid)) {
@@ -149,9 +182,10 @@ class ticket {
      * @param int $attemptid The attempt.
      * @param \stdClass[] $questions The ticket's questions.
      * @param array $values Clean values by question id, from check().
+     * @param int|null $activetime Seconds the browser says the page was visible, or null if it did not say.
      * @return bool False if the attempt had already been submitted.
      */
-    public static function submit(int $attemptid, array $questions, array $values): bool {
+    public static function submit(int $attemptid, array $questions, array $values, ?int $activetime = null): bool {
         global $DB;
 
         $lock = \core\lock\lock_config::get_lock_factory('mod_exitticket')->get_lock('attempt' . $attemptid, 10);
@@ -170,9 +204,13 @@ class ticket {
             }
             $attempt->timefinish = self::now();
             $attempt->duration = max(0, $attempt->timefinish - $attempt->timestart);
+            // The browser's figure can only make the visible time shorter than the server's.
+            $attempt->activetime = $activetime === null ? null : max(0, min($activetime, $attempt->duration));
             $attempt->status = 'finished';
             $DB->update_record('exitticket_attempt', $attempt);
             $transaction->allow_commit();
+            self::update_completion($attempt->exitticketid, $attempt->userid, true);
+            self::trigger(\mod_exitticket\event\attempt_submitted::class, $attempt);
             return true;
         } finally {
             $lock->release();

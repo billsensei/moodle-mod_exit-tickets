@@ -57,6 +57,11 @@ if (!$dashboard) {
     $PAGE->activityheader->disable();
 }
 
+$event = \mod_exitticket\event\course_module_viewed::create(['context' => $context, 'objectid' => $exitticket->id]);
+$event->add_record_snapshot('course_modules', $cm->get_course_module_record());
+$event->add_record_snapshot('course', $course);
+$event->add_record_snapshot('exitticket', $exitticket);
+$event->trigger();
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
@@ -145,7 +150,10 @@ if (!$preview && data_submitted() && optional_param('submitticket', 0, PARAM_BOO
     } else {
         [$values, $errors] = ticket::check($questions, $raw);
         if (!$errors) {
-            ticket::submit($attempt->id, $questions, $values);
+            // Sent by the page's script; empty when JavaScript is off.
+            $activetime = optional_param('activetime', '', PARAM_RAW);
+            $activetime = ctype_digit($activetime) ? (int) $activetime : null;
+            ticket::submit($attempt->id, $questions, $values, $activetime);
             redirect(new moodle_url($viewurl, ['submitted' => 1]));
         }
     }
@@ -166,5 +174,6 @@ $page = new ticket_page($context, $questions, $raw, $errors, [
 echo $OUTPUT->header();
 $data = $page->export_for_template($OUTPUT);
 $data['haserrors'] = (bool) $errors;
+$data['attemptid'] = $attempt->id ?? 0;
 echo $OUTPUT->render_from_template('mod_exitticket/ticket', $data);
 echo $OUTPUT->footer();

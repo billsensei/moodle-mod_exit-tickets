@@ -1017,3 +1017,49 @@ The fake accounts are `fake01` to `fake30` (no login). Their times were set by t
 ### Not verified
 - Opening the CSV or Excel file in Microsoft Excel (the phase's "Done when").
 - Moodle 5.2 and 5.3.
+
+## Phase 5: Moodle plumbing (2026-12-09, 0.6.0)
+
+No database changes.
+
+### Choices and differences from the plan
+- The completion rule is ticked by default for a new activity, as in core's Choice.
+- Calendar: one entry each for opening and closing. The closing one (or the opening one if
+  there is no closing time) appears on the student's timeline.
+- Existing activities get calendar entries when next saved; there is no upgrade step.
+- Resetting one student also sets their completion back to not done.
+- Active time is counted by `amd/src/activetime.js`, kept across reloads in the same tab, and
+  never stored as more than the server's duration. Without JavaScript it stays empty.
+- Restore leaves out a question of an unknown type, and the report ignores a stored choice
+  that its question does not have.
+
+### Checks
+```
+$ vendor/bin/phpunit --testsuite mod_exitticket_testsuite
+OK (46 tests, 166 assertions)
+$ vendor/bin/phpunit --filter 'mod_exitticket|test_table_coverage' public/privacy/tests/privacy/provider_test.php
+Tests: 474, Assertions: 124, PHPUnit Deprecations: 5.
+$ vendor/bin/behat ... --tags=@mod_exitticket     # ~/test/behat-logs/exitticket-phase5.log
+21 scenarios (21 passed)
+323 steps (323 passed)
+```
+moodle-plugin-ci phplint, phpcs (0 warnings), savepoints, validate, mustache and grunt: exit 0.
+local_moodlecheck: no findings. phpmd: exit 0, advisory notes as before plus the long names core
+requires for the backup and restore classes.
+
+### Accessibility pass
+Moodle's automated (axe) check passed on: the ticket, the ticket with errors, thank you,
+teacher's page, the three report tabs, QR page, question list and question form.
+
+### Active time in headless Chromium (temporary student, removed afterwards)
+```
+when hidden: 9   after 20 s hidden: 9
+after reload: 13
+stored: status=finished duration=32 activetime=13
+```
+Hiding was simulated by overriding `document.visibilityState`.
+
+### Not verified
+- Active time on a real phone (screen lock, switching apps).
+- Screen reader, keyboard-only and 200% zoom checks of the teacher pages.
+- Moodle 5.2 and 5.3.

@@ -51,6 +51,29 @@ class mod_exitticket_mod_form extends moodleform_mod {
         $this->add_action_buttons();
     }
 
+    #[\Override]
+    public function add_completion_rules() {
+        $element = 'completionsubmit' . $this->get_suffix();
+        $this->_form->addElement('checkbox', $element, '', get_string('completionsubmit', 'mod_exitticket'));
+        $this->_form->setDefault($element, 1);
+        return [$element];
+    }
+
+    #[\Override]
+    public function completion_rule_enabled($data) {
+        return !empty($data['completionsubmit' . $this->get_suffix()]);
+    }
+
+    #[\Override]
+    public function data_postprocessing($data) {
+        parent::data_postprocessing($data);
+        // An unticked box sends nothing.
+        if (!empty($data->completionunlocked)) {
+            $element = 'completionsubmit' . $this->get_suffix();
+            $data->$element = empty($data->$element) ? 0 : 1;
+        }
+    }
+
     /**
      * Checks that the closing time is after the opening time.
      *

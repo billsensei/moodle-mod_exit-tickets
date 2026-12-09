@@ -160,7 +160,7 @@ class report {
                     $result['texts'][] = $answer->answertext;
                     continue;
                 }
-                foreach ($type->chosen($answer) as $value) {
+                foreach (array_intersect($type->chosen($answer), array_keys($choices)) as $value) {
                     $result['counts'][$value]++;
                     $total += $value;
                 }
@@ -258,6 +258,15 @@ class report {
         } finally {
             $lock->release();
         }
+        ticket::update_completion($exitticketid, $userid, false);
+        [, $cm] = get_course_and_cm_from_instance($exitticketid, 'exitticket');
+        $event = \mod_exitticket\event\attempt_reset::create([
+            'context' => \core\context\module::instance($cm->id),
+            'objectid' => $attempt->id,
+            'relateduserid' => $userid,
+        ]);
+        $event->add_record_snapshot('exitticket_attempt', $attempt);
+        $event->trigger();
         return true;
     }
 }

@@ -55,7 +55,7 @@ class multiselect extends multichoice {
 
     #[\Override]
     public function chosen(\stdClass $answer): array {
-        return json_decode($answer->answertext ?? '[]', true);
+        return (array) json_decode($answer->answertext ?? '[]', true);
     }
 
     #[\Override]

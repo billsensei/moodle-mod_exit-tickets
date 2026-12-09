@@ -140,7 +140,8 @@ abstract class question_type {
         if (!$choices) {
             return (string) $answer->answertext;
         }
-        return implode('; ', array_map(fn($value) => $choices[$value], $this->chosen($answer)));
+        $chosen = array_intersect($this->chosen($answer), array_keys($choices));
+        return implode('; ', array_map(fn($value) => $choices[$value], $chosen));
     }
 
     /**

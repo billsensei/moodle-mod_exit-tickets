@@ -30,6 +30,7 @@
         "sesskey": "abc",
         "courseurl": "#",
         "haserrors": false,
+        "attemptid": 0,
         "questions": [
             {
                 "id": 1,
@@ -67,6 +68,7 @@
     {{/haserrors}}
     <form method="post" action="{{action}}" autocomplete="off">
         <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="activetime" value="" data-region="mod_exitticket-activetime">
         {{#questions}}
             <fieldset class="mod_exitticket-question" id="mod_exitticket-q{{id}}" tabindex="-1"
                 aria-describedby="mod_exitticket-text{{id}}">
@@ -96,4 +98,9 @@
     require(['mod_exitticket/media'], function(media) {
         media.init();
     });
+    {{#attemptid}}
+        require(['mod_exitticket/activetime'], function(activetime) {
+            activetime.init({{attemptid}});
+        });
+    {{/attemptid}}
 {{/js}}
