@@ -1199,3 +1199,23 @@ PHPUnit 48 tests / 176 assertions and Behat `@mod_exitticket` 22 scenarios / 347
   plugin's own button.
 
 Tagged v1.0.1 on commit 39e38c2 after green CI. Zip mod_exitticket_1.0.1.zip, sha256 81ee5a22c7e6ae03c9e2687124a147fff9f88102233ef5fcdd30b51649212562. Repository still private.
+
+## 1.0.2: QR code page back in view, new screenshots (2026-12-09)
+
+Asked for: new README and teacher-quickstart screenshots for 1.0.1. Retaking the QR page shot showed a
+regression in 1.0.1: with the standard layout, Moodle's breadcrumb, title and tabs put the code about 430 px
+down, so in a 900 px window the bottom of the code was off screen.
+
+- `qr.php` adds body class `exitticket-qr-view`; `styles.css` hides `#page-header` and
+  `.secondary-navigation` under it. The page keeps its own title and "Back to the ticket" link. (A first
+  attempt used `mod_exitticket-qr`, already the class of the QR drawing; caught before it shipped.)
+- Measured on 5.1 with the new CSS: window 1280x720: whole code visible (375 px), buttons need a short
+  scroll; 1366x768: 406 px; 1920x1080: 609 px and everything fits.
+- Behat: the QR scenario asserts `#page-header` is not visible; verified to fail without the body class.
+- Screenshots retaken on the 5.1 demo site: `docs/images/04-qr-code.png` (1100x900) and
+  `07-student-phone.png` (360x740 at 2x). The other images show teacher pages whose layout did not change.
+  The temporary student used for the phone shot was deleted afterwards; its welcome notification badge
+  was cleared before the shot.
+- README paragraph on the accessibility plugin updated. Version 2026120907, release 1.0.2.
+- Results: PHPUnit 48/176 and Behat 22 scenarios / 348 steps on 5.1.10 and 5.3.2+; phplint, phpcs,
+  phpmd, savepoints, validate, mustache, grunt pass on both.

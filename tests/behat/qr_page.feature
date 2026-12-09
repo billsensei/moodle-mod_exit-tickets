@@ -53,6 +53,8 @@ Feature: Show the Exit Ticket QR code
     And ".course-linear-navigation-footer-content" "css_element" should not exist
     # local_accessibility does nothing on these layouts, so a teacher who needs it would lose it on this page.
     And "body.pagelayout-embedded, body.pagelayout-popup, body.pagelayout-frametop" "css_element" should not exist
+    # Moodle's breadcrumb, title and tabs would push the projected code below the fold.
+    And "#page-header" "css_element" should not be visible
     And the page should meet accessibility standards
     And I click on "Copy link" "button"
     And I should see "Text copied to clipboard"

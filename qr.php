@@ -46,6 +46,8 @@ $PAGE->set_heading(format_string($course->fullname));
 // Nothing but the code on the projector.
 // Not 'embedded': local_accessibility does nothing on that layout (or 'popup' and 'frametop').
 $PAGE->set_pagelayout('base');
+// The page has its own title and a link back, so the code can sit near the top of the window (see styles.css).
+$PAGE->add_body_class('exitticket-qr-view');
 $PAGE->activityheader->disable();
 // Nor Moodle 5.3's course navigation footer.
 if (method_exists($PAGE, 'set_show_navigation_footer')) {

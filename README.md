@@ -83,7 +83,8 @@ settings apply to the ticket. Tried with its version 3.0.10 on Moodle 5.3 at 200
 contrast, yellow on black, dark, cream with a reading ruler, and with images hidden or dimmed.
 The QR code stays visible and black on white whatever the setting. Its panel does not appear on
 Moodle's "embedded" page layout, so these pages use the standard one, which shows Moodle's top
-bar and breadcrumb above the ticket.
+bar and breadcrumb above the ticket. On the QR code page Moodle's breadcrumb, title and tabs are
+hidden, so the whole code, its address and the student count stay in view when projected.
 
 ## Capabilities
 

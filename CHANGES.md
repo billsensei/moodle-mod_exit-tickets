@@ -1,8 +1,6 @@
-# Changes in 1.0.1
+# Changes in 1.0.2
 
-- Works with the Accessibility plugin (local_accessibility): the student ticket and the QR code
-  page now use Moodle's standard page layout, because that plugin does nothing on the "embedded"
-  layout, and its text size, colour and spacing settings were lost on these pages. Moodle's top
-  bar and breadcrumb now show above the ticket.
-- Fixed: the plugin's "hide images" and "dim images" settings hid or faded the QR code. It now
-  stays fully visible.
+- Fixed: since 1.0.1 the QR code page showed Moodle's breadcrumb, title and tabs above the code,
+  which pushed the bottom of the code off the screen in an ordinary browser window. They are
+  hidden on that page again; the page keeps its own title and a link back to the ticket.
+- Documentation: new screenshots of the QR code page and the student phone view.

@@ -163,7 +163,13 @@
     min-width: 8rem;
 }
 
-/* The projected QR code: as large as fits with its address and buttons. */
+/* The projected QR code: as large as fits with its address and buttons. Moodle's breadcrumb, title and tabs would push
+   the code below the fold, and this page has its own title and a link back to the ticket. */
+.exitticket-qr-view #page-header,
+.exitticket-qr-view .secondary-navigation {
+    display: none;
+}
+
 .mod_exitticket-qrpage {
     padding: 0.5rem;
     text-align: center;
