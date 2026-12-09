@@ -1118,3 +1118,34 @@ slow connection (400 ms, 50 kB/s, empty cache): first visit 36.5 s, first paint 
 - Moodle 5.2 (inside the supported range, not tested).
 - GitHub CI: the repository has no remote, so no workflow has run. Local checks can pass what CI
   rejects (see CLAUDE.md).
+
+## Phase 7: packaging and documentation (2026-12-09, 0.9.0 beta)
+
+### Added
+- `README.md` (install, use, capabilities, limits, uninstall), `docs/teacher-quickstart.md` with
+  seven screenshots in `docs/images/`, `docs/student-note.md`.
+- `scripts/build-zip.sh` (builds from the last commit with `git archive --prefix=exitticket/`,
+  refuses uncommitted changes, checks `CHANGES.md` and `changelog.md` match the release, runs
+  `scripts/check-zip.sh`, prints the file list and SHA-256) and `scripts/check-zip.sh` (copy of
+  peerreview's). `docs/` and `scripts/` are not in the zip.
+- Version 2026120904, release 0.9.0, `MATURITY_BETA`.
+
+### Install on fresh sites (no earlier copy of the plugin; own database prefix and data folder)
+```
+fresh 5.1.10  (f51_, http://localhost:8010)  README "By copying the folder":
+   unzip, copy exitticket/ to public/mod/, php admin/cli/upgrade.php --non-interactive
+   -> mod_exitticket Success; check_database_schema ok; plugin 0.9.0 uptodate
+fresh 5.3.2+  (f53_, http://localhost:8011)  README "From the zip file", in a browser:
+   Install plugins > Choose a file > Upload > "Validating mod_exitticket ... OK" (beta warning)
+   > Continue > Continue > Upgrade Moodle database now > Success
+```
+On both: listed as 0.9.0 in the plugins overview; a ticket was added through the settings form;
+a question was added through the questions page; the QR page, responses report, a student
+answering and the report afterwards ("1 of 1 students submitted") all worked.
+The README's steps were corrected after this run to match Moodle's pages; the final zip differs
+from the one tested only in `README.md`.
+
+### Not done
+- Plugin tests were not rerun on 5.3 after the 0.9.0 bump (code unchanged; 5.1 rerun: see below).
+- 1.0.0 follows a pilot class, as planned.
+- No GitHub repository exists, so there is no release or CI.
