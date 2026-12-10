@@ -177,6 +177,7 @@ final class public_link_test extends \advanced_testcase {
             ['course_modules', 'deletioninprogress', 1, 0],
             ['course_modules', 'availability', '{"op":"&","c":[],"showc":[]}', null],
             ['course_sections', 'visible', 0, 1],
+            ['course_sections', 'availability', '{"op":"&","c":[],"showc":[]}', null],
             ['course', 'visible', 0, 1],
         ];
         foreach ($changes as [$table, $field, $block, $restore]) {
@@ -191,6 +192,58 @@ final class public_link_test extends \advanced_testcase {
             $DB->set_field($table, $field, $restore, ['id' => $id]);
             $this->assertSame(public_link::OPEN, public_link::state($fresh()), "$table.$field restored");
         }
+    }
+
+    public function test_a_ticket_inside_a_subsection_is_only_as_open_as_the_subsection(): void {
+        global $DB;
+        [$exitticket] = $this->public_ticket();
+        $generator = $this->getDataGenerator();
+        $subsection = $generator->create_module('subsection', ['course' => $exitticket->course]);
+        $conditions = ['component' => 'mod_subsection', 'itemid' => $subsection->id];
+        $delegated = $DB->get_record('course_sections', $conditions, '*', MUST_EXIST);
+        $module = $generator->create_module(
+            'exitticket',
+            ['course' => $exitticket->course, 'anonymous' => 1, 'publiclink' => 1, 'section' => $delegated->section]
+        );
+        $inside = fn() => public_link::state($DB->get_record('exitticket', ['id' => $module->id]));
+        $this->assertSame(public_link::OPEN, $inside());
+
+        foreach ([['visible', 0, 1], ['availability', '{"op":"&","c":[],"showc":[]}', null]] as [$field, $block, $restore]) {
+            $DB->set_field('course_modules', $field, $block, ['id' => $subsection->cmid]);
+            $this->assertSame(public_link::INACTIVE, $inside(), "subsection $field");
+            $DB->set_field('course_modules', $field, $restore, ['id' => $subsection->cmid]);
+        }
+        $DB->set_field('course_sections', 'availability', '{"op":"&","c":[],"showc":[]}', ['id' => $delegated->id]);
+        $this->assertSame(public_link::INACTIVE, $inside(), 'the delegated section itself');
+    }
+
+    public function test_accept_saves_a_response_unless_the_ticket_is_full_or_flooded(): void {
+        global $DB;
+        [$exitticket, $questions] = $this->public_ticket();
+        $values = [reset($questions)->id => 'Kanji'];
+        \cache::make('mod_exitticket', 'publicthrottle')->purge();
+
+        $this->assertSame(public_link::ACCEPTED, public_link::accept($exitticket->id, $questions, $values));
+        $this->assertSame(1, report::anonymous_count($exitticket->id));
+
+        // Flooded: nothing more is saved.
+        \cache::make('mod_exitticket', 'publicthrottle')->set($exitticket->id, public_link::PER_MINUTE);
+        $this->assertSame(public_link::TOO_MANY, public_link::accept($exitticket->id, $questions, $values));
+        $this->assertSame(1, report::anonymous_count($exitticket->id));
+
+        // Full: nothing more is saved either.
+        \cache::make('mod_exitticket', 'publicthrottle')->purge();
+        $rows = [];
+        for ($i = 0; $i < public_link::MAX_RESPONSES; $i++) {
+            $rows[] = [
+                'attemptid' => 0, 'responsekey' => sprintf('%032x', $i), 'questionid' => reset($questions)->id,
+                'answertext' => 'x', 'answernum' => null,
+            ];
+        }
+        $DB->insert_records('exitticket_answer', $rows);
+        $before = $DB->count_records('exitticket_answer');
+        $this->assertSame(public_link::FULL, public_link::accept($exitticket->id, $questions, $values));
+        $this->assertSame($before, $DB->count_records('exitticket_answer'));
     }
 
     public function test_a_public_response_has_no_attempt_user_or_time(): void {

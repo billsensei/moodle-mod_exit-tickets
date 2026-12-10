@@ -40,6 +40,15 @@ class public_link {
     /** @var string The ticket has closed. */
     const CLOSED = 'closed';
 
+    /** @var string The answer was saved. */
+    const ACCEPTED = 'accepted';
+
+    /** @var string The ticket has taken as many responses as it will. */
+    const FULL = 'full';
+
+    /** @var string Too many answers are coming in at once. */
+    const TOO_MANY = 'toomany';
+
     /** @var int Most responses a ticket takes through its public link and by login together. */
     const MAX_RESPONSES = 500;
 
@@ -119,7 +128,7 @@ class public_link {
         if ($blocked || !empty($cm->deletioninprogress) || !empty($cm->availability)) {
             return self::INACTIVE;
         }
-        if (!$DB->get_field('course_sections', 'visible', ['id' => $cm->section])) {
+        if (self::section_blocked((int) $cm->section)) {
             return self::INACTIVE;
         }
         return match (ticket::availability($exitticket)) {
@@ -130,6 +139,35 @@ class public_link {
     }
 
     /**
+     * Whether a section, or the subsection activity it belongs to, is hidden or has an access restriction.
+     *
+     * @param int $sectionid The section id.
+     * @param int $depth How many subsections have been followed so far.
+     * @return bool True if nobody who is not logged in may be given what is in it.
+     */
+    private static function section_blocked(int $sectionid, int $depth = 0): bool {
+        global $DB;
+
+        $section = $DB->get_record('course_sections', ['id' => $sectionid], 'id, visible, availability, component, itemid');
+        if (!$section || !$section->visible || !empty($section->availability) || $depth > 5) {
+            return true;
+        }
+        if ($section->component !== 'mod_subsection') {
+            return false;
+        }
+        // A section inside a subsection activity is only as open as that activity.
+        $parent = $DB->get_record_sql(
+            'SELECT cm.id, cm.visible, cm.deletioninprogress, cm.availability, cm.section
+               FROM {course_modules} cm
+               JOIN {modules} m ON m.id = cm.module
+              WHERE m.name = ? AND cm.instance = ?',
+            ['subsection', $section->itemid]
+        );
+        return !$parent || !$parent->visible || !empty($parent->deletioninprogress) || !empty($parent->availability)
+            || self::section_blocked((int) $parent->section, $depth + 1);
+    }
+
+    /**
      * The name of the cookie that says this device has answered.
      *
      * @param string $token The code from the link.
@@ -137,6 +175,35 @@ class public_link {
      */
     public static function cookie_name(string $token): string {
         return 'mod_exitticket_done_' . substr(hash('sha256', $token), 0, 16);
+    }
+
+    /**
+     * Saves one public response, if the ticket has room and is not being flooded.
+     *
+     * One ticket handles one public answer at a time, so two requests cannot both pass the count and the limit.
+     *
+     * @param int $exitticketid The activity instance id.
+     * @param \stdClass[] $questions The ticket's questions, by id.
+     * @param array $values The checked answers, by question id.
+     * @return string ACCEPTED, FULL or TOO_MANY.
+     */
+    public static function accept(int $exitticketid, array $questions, array $values): string {
+        $lock = \core\lock\lock_config::get_lock_factory('mod_exitticket')->get_lock('public' . $exitticketid, 5);
+        if (!$lock) {
+            return self::TOO_MANY;
+        }
+        try {
+            if (!self::has_room($exitticketid)) {
+                return self::FULL;
+            }
+            if (!self::within_rate_limit($exitticketid)) {
+                return self::TOO_MANY;
+            }
+            ticket::submit_public($questions, $values);
+            return self::ACCEPTED;
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

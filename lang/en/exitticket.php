@@ -147,7 +147,7 @@ $string['publiclink_help'] = 'Students scan the QR code or open the link and ans
 
 The answers are anonymous, like the ones from students who log in, and you see them as "Response 1, 2, 3..." once at least three have come in. But you cannot see who has answered, and a ticket answered this way has no completion tracking.
 
-One answer is allowed from each browser. This is a courtesy, not a lock: a student can answer again from another browser or in private mode. The link stops working if you switch the public link off, make a new link, hide the activity or its course, or add an access restriction, and outside the opening and closing times. Anyone who has the link can answer, so share it only with the class.
+One answer is allowed from each browser. This is a courtesy, not a lock: a student can answer again from another browser or in private mode. For the same reason the minimum of three responses is not a guarantee: anyone with the link can add answers to reach it, so with a public link on, do not rely on it to protect one student in a small class. The link stops working if you switch the public link off, make a new link, hide the activity or its course, or add an access restriction, and outside the opening and closing times. Anyone who has the link can answer, so share it only with the class.
 
 Only anonymous tickets can have a public link.';
 $string['publiclinkon'] = 'Public link: on. Students can answer without logging in.';

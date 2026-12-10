@@ -1368,3 +1368,10 @@ Tests: `tests/public_link_test.php` (12 tests) and, in Behat, `public_link.featu
 the rate limit and the anonymous flag each failed a test. Behat found two things PHPUnit could not: `public.php`
 lacked `filelib.php`, and unchecking an advcheckbox does not post in the non-JavaScript test browser.
 Not verified: a real phone, a screen reader, Excel, and flooding a real server.
+
+An automated review of the 1.2.0 commit (before any tag) added three points. Fixed: section access restrictions and
+parent subsections were not checked (`public_link::section_blocked()`); the rate limit and the response cap were checked and
+used without a lock (`public_link::accept()` now holds a per-ticket lock). Documented, not changed: the minimum of
+three responses can be met by anyone with the link adding filler answers, and public answers cannot be told apart from
+logged-in ones without changing the design, so the help text, README and CHANGES say the minimum is not a guarantee
+when the public link is on.

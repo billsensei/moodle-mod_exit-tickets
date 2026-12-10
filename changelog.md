@@ -3,6 +3,7 @@
 ## 1.2.0 (2026-12-10)
 
 - New: **Public link**. An anonymous ticket can also be answered without logging in. Tick *Public link* in the settings; the QR code page then shows a link with a random code, students scan it and answer, and the teacher can switch it off or make a new link (the old one stops working). One answer per browser (a cookie, so approximate), at most 500 responses and 120 a minute. Answers are stored exactly like logged-in anonymous ones, with no user, attempt, time or log entry, and are mixed in the same results (shown from three responses). The report works with no student enrolled.
+- The minimum of three responses is not a guarantee when the link is on, because anyone with the link can add answers; the help text and README say so. A ticket handles one public answer at a time, so concurrent requests cannot pass the 500-response and 120-a-minute limits, and a section or subsection that is hidden or restricted stops the link too.
 - The link works only while the ticket is open and its activity, section and course are visible, and not when the activity has an access restriction. It is not copied by backup, restore or duplication. The page uses no Moodle theme or session, and its pictures, sound and video come through `public_file.php`, which works only with the link.
 - Fixed: pictures and files in an activity description (intro) now display; before, they were refused.
 - The settings form's anonymous choice is now also fixed once anyone has answered through the public link; the question list locks then too.

@@ -79,15 +79,10 @@ if ($text === '' && $exitticket && $state === public_link::OPEN) {
         foreach ($questions as $question) {
             $raw[$question->id] = question_type::instance($question->qtype)->request_answer($question->id);
         }
-        if (!public_link::has_room($exitticket->id)) {
-            $text = get_string('publicfull', 'mod_exitticket');
-        } else if (!public_link::within_rate_limit($exitticket->id)) {
-            $generalerror = get_string('publictoomany', 'mod_exitticket');
-            $errors[0] = $generalerror;
-        } else {
-            [$values, $errors] = ticket::check($questions, $raw);
-            if (!$errors) {
-                ticket::submit_public($questions, $values);
+        [$values, $errors] = ticket::check($questions, $raw);
+        if (!$errors) {
+            $result = public_link::accept($exitticket->id, $questions, $values);
+            if ($result === public_link::ACCEPTED) {
                 setcookie($cookie, '1', [
                     'expires' => time() + public_link::COOKIE_DAYS * DAYSECS,
                     'path' => parse_url($CFG->wwwroot, PHP_URL_PATH) ?: '/',
@@ -96,6 +91,11 @@ if ($text === '' && $exitticket && $state === public_link::OPEN) {
                     'samesite' => 'Lax',
                 ]);
                 redirect(new moodle_url($url, ['done' => 1]));
+            } else if ($result === public_link::FULL) {
+                $text = get_string('publicfull', 'mod_exitticket');
+            } else {
+                $generalerror = get_string('publictoomany', 'mod_exitticket');
+                $errors[0] = $generalerror;
             }
         }
     }

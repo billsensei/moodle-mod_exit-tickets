@@ -126,7 +126,9 @@ login address, and students scan it and answer, with no account.
 - The address has a random code. Anyone who has it can answer, so share it only with the class.
   **Make a new link** on the QR code page gives a new code and the old one stops working.
 - One answer is allowed from each browser, using a cookie. It is a courtesy, not a lock: a student can
-  answer again from another browser or in private mode, so count the answers as approximate.
+  answer again from another browser or in private mode, so count the answers as approximate. For the
+  same reason the minimum of three responses is not a guarantee: anyone with the link can add answers
+  to reach it. With a public link on, do not rely on that minimum to protect one student in a small class.
 - A public answer is saved exactly like a logged-in anonymous one: no user, no attempt, no time, only a
   random code. No log entry is written either, and the page starts no Moodle session. Nothing
   records who answered, so the Participants tab and the "submitted" count cover only students who
