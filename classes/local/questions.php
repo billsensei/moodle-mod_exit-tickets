@@ -68,7 +68,7 @@ class questions {
      */
     public static function is_locked(int $exitticketid): bool {
         global $DB;
-        return $DB->record_exists('exitticket_attempt', ['exitticketid' => $exitticketid]);
+        return ticket::has_responses($exitticketid);
     }
 
     /**

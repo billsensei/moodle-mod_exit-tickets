@@ -188,6 +188,44 @@ class ticket {
     }
 
     /**
+     * Whether anyone has answered the ticket, by logging in or through the public link.
+     *
+     * @param int $exitticketid The activity instance id.
+     * @return bool True if there is an attempt or an anonymous answer.
+     */
+    public static function has_responses(int $exitticketid): bool {
+        global $DB;
+
+        return $DB->record_exists('exitticket_attempt', ['exitticketid' => $exitticketid])
+            || $DB->record_exists_sql(
+                'SELECT 1
+                   FROM {exitticket_answer} an
+                   JOIN {exitticket_question} q ON q.id = an.questionid
+                  WHERE q.exitticketid = ? AND an.attemptid = 0',
+                [$exitticketid]
+            );
+    }
+
+    /**
+     * Saves one response that came through the public link: no attempt, no user, no time, only a random code.
+     *
+     * @param \stdClass[] $questions The ticket's questions, by id.
+     * @param array $values The checked answers, by question id (from {@see self::check()}).
+     */
+    public static function submit_public(array $questions, array $values): void {
+        global $DB;
+
+        $key = bin2hex(random_bytes(16));
+        $transaction = $DB->start_delegated_transaction();
+        foreach ($values as $questionid => $value) {
+            $record = question_type::instance($questions[$questionid]->qtype)->answer_record($value);
+            $link = ['attemptid' => 0, 'responsekey' => $key, 'questionid' => $questionid];
+            $DB->insert_record('exitticket_answer', $record + $link);
+        }
+        $transaction->allow_commit();
+    }
+
+    /**
      * Stores checked answers and stops the timer.
      *
      * @param int $attemptid The attempt.

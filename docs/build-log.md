@@ -1349,3 +1349,22 @@ control characters, and also quotes the full-width forms (U+FF1D, U+FF0B, U+FF0D
 a byte pattern. Spreadsheets are not known to read the full-width forms as formulas (not tested in Excel), so this is
 precaution. A test with 14 quoted and 10 plain cells failed when the full-width characters were taken out of the
 pattern. Version 2026121003, release 1.1.3, no database change.
+
+## 1.2.0: public link (2026-12-10)
+Asked for after a teacher found that an anonymous ticket still needs a login. Chosen with the user: a secret
+link the teacher can switch off or renew; one answer per browser by cookie (honest limit); responses only, shown from
+three. Design: it is a second way into an anonymous ticket, not a new kind, so the answers are the same rows
+(`attemptid` 0, random key) and every existing report, download, backup, reset and delete path already handles them.
+`publiclink` needs `anonymous`; `publictoken` is random, unique, null when never used, and not backed up (a
+restored or duplicated ticket gets no link). `public.php` follows Classroom Toolbox's `vote.php` (no cookies, own HTML
+page, own CSS from `styles.css`); no event is triggered, so nothing is logged. Pictures, sound and video come through
+`public_file.php/CODE/...`, which serves only while the link is open and applies the same download rule. Limits:
+500 responses (`public_link::MAX_RESPONSES`), 120 a minute (cache `publicthrottle`). `ticket::has_responses()` now
+also counts anonymous answers, so the setting and the question list lock after a public answer. The report's early
+exit for "no students" is skipped on the Summary and Individual pages of a ticket with a public link.
+Also fixed in passing: files in the activity description were never served (the `intro` area was refused).
+Tests: `tests/public_link_test.php` (12 tests) and, in Behat, `public_link.feature` (9 scenarios) and
+`public_link_accessibility.feature` (2); mutation checks on the hidden-activity rule, the access-restriction rule,
+the rate limit and the anonymous flag each failed a test. Behat found two things PHPUnit could not: `public.php`
+lacked `filelib.php`, and unchecking an advcheckbox does not post in the non-JavaScript test browser.
+Not verified: a real phone, a screen reader, Excel, and flooding a real server.

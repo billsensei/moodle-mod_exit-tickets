@@ -64,7 +64,8 @@ See `docs/teacher-quickstart.md` in the repository for a one-page guide with scr
 - Five question types: one answer, several answers, scale 1 to 5 with labels you write,
   yes/no, and short text (500 characters). Each question can have one image, audio or video file
   (with alt text and a transcript) and its own text with embedded media.
-- Students must log in. Each student answers once. A teacher can reset one student.
+- Students log in and answer once each. A teacher can reset one student. An anonymous ticket can also
+  have a public link for students who are not logged in.
 - Optional anonymous mode: the teacher sees who has submitted, but the answers are stored with no
   link to the student (see "Anonymous tickets" below).
 - The time from first opening the ticket to pressing Submit is recorded on the server. A ticket
@@ -116,6 +117,32 @@ order of submissions; backup files leave that order out. And a teacher who reloa
 after each student submits can notice which response is new. Tell students what is and is not
 hidden, especially in a small class.
 
+## Public link
+
+An anonymous ticket can also be answered without logging in. Tick **Public link** in the settings
+(it needs **Anonymous responses**). The QR code page then shows the public address instead of the
+login address, and students scan it and answer, with no account.
+
+- The address has a random code. Anyone who has it can answer, so share it only with the class.
+  **Make a new link** on the QR code page gives a new code and the old one stops working.
+- One answer is allowed from each browser, using a cookie. It is a courtesy, not a lock: a student can
+  answer again from another browser or in private mode, so count the answers as approximate.
+- A public answer is saved exactly like a logged-in anonymous one: no user, no attempt, no time, only a
+  random code. No log entry is written either, and the page starts no Moodle session. Nothing
+  records who answered, so the Participants tab and the "submitted" count cover only students who
+  logged in, and there is no completion tracking for the public link.
+- Answers from both ways are mixed in the results and counted together: "Response 1, 2, 3...", shown
+  once at least three have come in. The report adds the total and does not need any student to be enrolled.
+- The link works only while the ticket is open (the opening and closing times apply) and the
+  activity, its section and its course are visible. It does not work if the activity has an access
+  restriction, because nobody is logged in to be checked. It stops when the public link is switched
+  off. The link is not copied when the activity is duplicated, backed up or restored.
+- A ticket takes at most 500 responses, and 120 public answers a minute, so a leaked link cannot fill the
+  database. There is no way to remove single responses, so switch the link off or make a new one
+  as soon as the lesson ends.
+- Students see the questions with their pictures, sound and video through a separate address that works
+  only with the link. Moodle's theme and navigation are not shown on the page.
+
 ## Capabilities
 
 | Capability | Default roles |
@@ -134,8 +161,8 @@ Adding and editing questions needs `moodle/course:manageactivities`.
 - Once any student has started, a question's type, options and scale labels cannot change and
   questions cannot be deleted (their text and media can).
 - Uploaded media must be a format browsers can play (for example JPG, PNG, MP3, M4A, MP4).
-- Anonymity is a setting of the ticket, chosen before students start. A ticket cannot be
-  made anonymous, or named, afterwards.
+- Anonymity is a setting of the ticket, chosen before anyone answers, by logging in or through the public
+  link. A ticket cannot be made anonymous, or named, afterwards.
 
 ## Uninstall
 

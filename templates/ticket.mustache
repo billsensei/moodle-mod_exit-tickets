@@ -25,6 +25,7 @@
         "intro": "",
         "fullname": "Taro Yamada",
         "anonymous": false,
+        "public": false,
         "closes": "",
         "preview": false,
         "action": "#",
@@ -51,9 +52,14 @@
     {{#preview}}
         <div class="alert alert-info">{{#str}} previewnotice, mod_exitticket {{/str}}</div>
     {{/preview}}
-    {{#anonymous}}
-        <p class="fw-bold">{{#str}} anonymousnotice, mod_exitticket {{/str}}</p>
-    {{/anonymous}}
+    {{#public}}
+        <p class="fw-bold">{{#str}} publicnotice, mod_exitticket {{/str}}</p>
+    {{/public}}
+    {{^public}}
+        {{#anonymous}}
+            <p class="fw-bold">{{#str}} anonymousnotice, mod_exitticket {{/str}}</p>
+        {{/anonymous}}
+    {{/public}}
     {{^anonymous}}
         <p class="fw-bold">{{#str}} answeringas, mod_exitticket, {{fullname}} {{/str}}</p>
     {{/anonymous}}
@@ -73,8 +79,8 @@
         </div>
     {{/haserrors}}
     <form method="post" action="{{action}}" autocomplete="off">
-        <input type="hidden" name="sesskey" value="{{sesskey}}">
-        <input type="hidden" name="activetime" value="" data-region="mod_exitticket-activetime">
+        {{#sesskey}}<input type="hidden" name="sesskey" value="{{sesskey}}">{{/sesskey}}
+        {{^public}}<input type="hidden" name="activetime" value="" data-region="mod_exitticket-activetime">{{/public}}
         {{#questions}}
             <fieldset class="mod_exitticket-question" id="mod_exitticket-q{{id}}" tabindex="-1"
                 aria-describedby="mod_exitticket-text{{id}}">
@@ -98,7 +104,9 @@
             </button>
         </div>
     </form>
-    <p><a href="{{courseurl}}">{{#str}} backtocourse, mod_exitticket {{/str}}</a></p>
+    {{#courseurl}}
+        <p><a href="{{courseurl}}">{{#str}} backtocourse, mod_exitticket {{/str}}</a></p>
+    {{/courseurl}}
 </div>
 {{#js}}
     require(['mod_exitticket/media'], function(media) {

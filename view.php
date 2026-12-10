@@ -87,6 +87,9 @@ if ($dashboard) {
     if ($exitticket->anonymous) {
         echo html_writer::tag('p', get_string('anonymousticket', 'mod_exitticket'));
     }
+    if ($exitticket->publiclink) {
+        echo html_writer::tag('p', get_string('publiclinkon', 'mod_exitticket'));
+    }
     if (!$questions) {
         echo $OUTPUT->notification(get_string('noquestionswarning', 'mod_exitticket'), 'warning', false);
     }

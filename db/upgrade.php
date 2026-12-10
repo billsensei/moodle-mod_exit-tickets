@@ -117,5 +117,24 @@ function xmldb_exitticket_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026121000, 'exitticket');
     }
 
+    if ($oldversion < 2026121010) {
+        // Public link: an anonymous ticket that can also be answered without logging in.
+        $table = new xmldb_table('exitticket');
+        $field = new xmldb_field('publiclink', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'anonymous');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $field = new xmldb_field('publictoken', XMLDB_TYPE_CHAR, '32', null, null, null, null, 'publiclink');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('publictoken', XMLDB_INDEX_UNIQUE, ['publictoken']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+
+        upgrade_mod_savepoint(true, 2026121010, 'exitticket');
+    }
+
     return true;
 }

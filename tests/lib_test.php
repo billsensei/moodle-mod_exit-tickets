@@ -125,4 +125,45 @@ final class lib_test extends \advanced_testcase {
             $this->assertTrue(exitticket_force_download($file, true), $name);
         }
     }
+
+    public function test_the_activity_description_files_are_served(): void {
+        [$course, $cm, $context, $questionid] = $this->setup_ticket();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        get_file_storage()->create_file_from_string([
+            'contextid' => $context->id,
+            'component' => 'mod_exitticket',
+            'filearea' => 'intro',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'picture.txt',
+        ], 'Description file');
+
+        $file = exitticket_get_question_file($course, $cm, $context, 'intro', ['picture.txt']);
+        $this->assertSame('Description file', $file->get_content());
+        $this->assertNull(exitticket_get_question_file($course, $cm, $context, 'intro', ['other.txt']));
+        $this->assertNull(exitticket_get_question_file($course, $cm, $context, 'intro', []));
+    }
+
+    public function test_a_file_of_another_ticket_is_not_found_without_login(): void {
+        [, , $context, $questionid] = $this->setup_ticket();
+        get_file_storage()->create_file_from_string([
+            'contextid' => $context->id,
+            'component' => 'mod_exitticket',
+            'filearea' => 'questionmedia',
+            'itemid' => $questionid,
+            'filepath' => '/',
+            'filename' => 'a.mp3',
+        ], 'sound');
+        $othercourse = $this->getDataGenerator()->create_course();
+        $ticket = $this->getDataGenerator()->create_module('exitticket', ['course' => $othercourse->id]);
+
+        $this->assertNotNull(exitticket_find_file(
+            (int) get_coursemodule_from_id('exitticket', $context->instanceid)->instance,
+            $context,
+            'questionmedia',
+            [$questionid, 'a.mp3']
+        ));
+        // The same question number asked of another ticket finds nothing.
+        $this->assertNull(exitticket_find_file((int) $ticket->id, $context, 'questionmedia', [$questionid, 'a.mp3']));
+    }
 }

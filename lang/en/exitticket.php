@@ -50,6 +50,7 @@ $string['answerticket'] = 'Answer the exit ticket';
 $string['average'] = 'Average: {$a}';
 $string['backtocourse'] = 'Back to the course';
 $string['backtoticket'] = 'Back to the exit ticket';
+$string['cachedef_publicthrottle'] = 'Answers through a public link in the last minute';
 $string['calendar:close'] = '{$a} closes';
 $string['calendar:open'] = '{$a} opens';
 $string['cannotanswer'] = 'You cannot answer this exit ticket.';
@@ -108,6 +109,8 @@ $string['mediatranscript_help'] = 'The words spoken in the audio or video. Stron
 $string['modulename'] = 'Exit Ticket';
 $string['modulename_help'] = 'A short set of questions that students answer at the end of a class.';
 $string['modulenameplural'] = 'Exit Tickets';
+$string['newlink'] = 'Make a new link';
+$string['newlinkdone'] = 'There is a new public link. The old one no longer works.';
 $string['nogroup'] = 'You are not in a group, so there are no students to count.';
 $string['noquestions'] = 'This ticket has no questions yet.';
 $string['noquestionswarning'] = 'Students cannot answer until you add a question.';
@@ -135,6 +138,24 @@ $string['privacy:metadata:exitticket_attempt:status'] = 'Whether the attempt is 
 $string['privacy:metadata:exitticket_attempt:timefinish'] = 'When the ticket was submitted.';
 $string['privacy:metadata:exitticket_attempt:timestart'] = 'When the ticket was first opened.';
 $string['privacy:metadata:exitticket_attempt:userid'] = 'The user who answered.';
+$string['publicalready'] = 'You have already answered from this device. Thank you.';
+$string['publicfull'] = 'This exit ticket cannot take any more answers.';
+$string['publicinactive'] = 'This link is not active.';
+$string['publiclink'] = 'Public link';
+$string['publiclink_desc'] = 'Let students answer without logging in';
+$string['publiclink_help'] = 'Students scan the QR code or open the link and answer without logging in, so they do not need an account on this site.
+
+The answers are anonymous, like the ones from students who log in, and you see them as "Response 1, 2, 3..." once at least three have come in. But you cannot see who has answered, and a ticket answered this way has no completion tracking.
+
+One answer is allowed from each browser. This is a courtesy, not a lock: a student can answer again from another browser or in private mode. The link stops working if you switch the public link off, make a new link, hide the activity or its course, or add an access restriction, and outside the opening and closing times. Anyone who has the link can answer, so share it only with the class.
+
+Only anonymous tickets can have a public link.';
+$string['publiclinkon'] = 'Public link: on. Students can answer without logging in.';
+$string['publicloginlink'] = 'Students who log in can use this address instead: {$a}';
+$string['publicnotice'] = 'You do not need to log in. Your answers are not linked to you in any way.';
+$string['publicqrnote'] = 'This code opens the public link. Students do not need to log in.';
+$string['publicresponses'] = 'Responses in all, including those from the public link: {$a}';
+$string['publictoomany'] = 'Many answers are coming in at once. Please try again in a minute.';
 $string['qrcode'] = 'QR code';
 $string['qrcodelabel'] = 'QR code that opens the exit ticket';
 $string['qtype_multichoice'] = 'Multiple choice, one answer';

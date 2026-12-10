@@ -35,6 +35,12 @@ class behat_mod_exitticket_generator extends behat_generator_base {
                 'required' => ['exitticket'],
                 'switchids' => ['exitticket' => 'exitticketid'],
             ],
+            'anonymous responses' => [
+                'singular' => 'anonymous response',
+                'datagenerator' => 'anonymous_response',
+                'required' => ['exitticket', 'answer'],
+                'switchids' => ['exitticket' => 'exitticketid'],
+            ],
             'attempts' => [
                 'singular' => 'attempt',
                 'datagenerator' => 'attempt',

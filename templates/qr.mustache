@@ -25,6 +25,11 @@
         "qr": "<svg viewBox='0 0 1 1' role='img' aria-label='QR code'></svg>",
         "url": "https://example.com/mod/exitticket/view.php?id=2",
         "warnings": ["This exit ticket is closed."],
+        "public": false,
+        "loginurl": "https://example.com/mod/exitticket/view.php?id=2",
+        "canrenew": false,
+        "newlinkaction": "#",
+        "sesskey": "abc",
         "groupmenu": "",
         "count": "3 of 20 students submitted",
         "refreshurl": "#",
@@ -39,6 +44,10 @@
     <p class="h4">{{#str}} scantoanswer, mod_exitticket {{/str}}</p>
     {{{qr}}}
     <p class="mod_exitticket-url" id="mod_exitticket-url">{{url}}</p>
+    {{#public}}
+        <p class="mod_exitticket-noprint">{{#str}} publicqrnote, mod_exitticket {{/str}}</p>
+        <p class="small mod_exitticket-noprint">{{#str}} publicloginlink, mod_exitticket, {{loginurl}} {{/str}}</p>
+    {{/public}}
     <div class="mod_exitticket-noprint">
         {{{groupmenu}}}
         <p class="h4">{{count}}</p>
@@ -47,6 +56,13 @@
             <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
                     data-clipboard-target="#mod_exitticket-url" hidden>{{#str}} copylink, mod_exitticket {{/str}}</button>
             <button type="button" class="btn btn-secondary" data-region="mod_exitticket-print" hidden>{{#str}} print, mod_exitticket {{/str}}</button>
+            {{#canrenew}}
+                <form method="post" action="{{newlinkaction}}" class="d-inline">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="newlink" value="1">
+                    <button type="submit" class="btn btn-secondary">{{#str}} newlink, mod_exitticket {{/str}}</button>
+                </form>
+            {{/canrenew}}
             <a class="btn btn-link" href="{{backurl}}">{{#str}} backtoticket, mod_exitticket {{/str}}</a>
         </div>
     </div>

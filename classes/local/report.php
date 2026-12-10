@@ -176,6 +176,24 @@ class report {
     }
 
     /**
+     * How many anonymous responses a ticket has, from logged-in students and from its public link together.
+     *
+     * @param int $exitticketid The activity instance id.
+     * @return int The number of different response codes.
+     */
+    public static function anonymous_count(int $exitticketid): int {
+        global $DB;
+
+        return $DB->count_records_sql(
+            "SELECT COUNT(DISTINCT an.responsekey)
+               FROM {exitticket_answer} an
+               JOIN {exitticket_question} q ON q.id = an.questionid
+              WHERE q.exitticketid = ? AND an.attemptid = 0",
+            [$exitticketid]
+        );
+    }
+
+    /**
      * Whether the current user may see an anonymous ticket's results.
      *
      * @param \cm_info $cm The activity.
@@ -189,13 +207,7 @@ class report {
         if (groups_get_activity_groupmode($cm) == SEPARATEGROUPS && !has_capability('moodle/site:accessallgroups', $context)) {
             return self::ANONYMOUS_GROUPS;
         }
-        $count = $DB->count_records_sql(
-            "SELECT COUNT(DISTINCT an.responsekey)
-               FROM {exitticket_answer} an
-               JOIN {exitticket_question} q ON q.id = an.questionid
-              WHERE q.exitticketid = ? AND an.attemptid = 0",
-            [$cm->instance]
-        );
+        $count = self::anonymous_count($cm->instance);
         return $count < self::MIN_ANONYMOUS_RESPONSES ? self::ANONYMOUS_TOO_FEW : self::ANONYMOUS_OK;
     }
 

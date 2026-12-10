@@ -56,6 +56,15 @@ class mod_exitticket_mod_form extends moodleform_mod {
         );
         $mform->addHelpButton('anonymous', 'anonymous', 'mod_exitticket');
         $mform->setDefault('anonymous', 0);
+        $mform->addElement(
+            'advcheckbox',
+            'publiclink',
+            get_string('publiclink', 'mod_exitticket'),
+            get_string('publiclink_desc', 'mod_exitticket')
+        );
+        $mform->addHelpButton('publiclink', 'publiclink', 'mod_exitticket');
+        $mform->setDefault('publiclink', 0);
+        $mform->disabledIf('publiclink', 'anonymous', 'notchecked');
         // One checkbox that teachers would otherwise not find: leave the section open.
         $mform->setExpanded('privacyhdr', true);
 
@@ -65,14 +74,16 @@ class mod_exitticket_mod_form extends moodleform_mod {
 
     #[\Override]
     public function definition_after_data() {
-        global $DB;
         parent::definition_after_data();
         // Once a student has opened the ticket the choice is fixed: named answers cannot be unlinked from their
         // names afterwards, and anonymous ones cannot be given names.
         $instance = $this->current->instance ?? 0;
-        if ($instance && $DB->record_exists('exitticket_attempt', ['exitticketid' => $instance])) {
+        if ($instance && \mod_exitticket\local\ticket::has_responses($instance)) {
             $this->_form->freeze('anonymous');
             $this->_form->addElement('static', 'anonymouslocked', '', get_string('anonymouslocked', 'mod_exitticket'));
+            if (empty($this->current->anonymous)) {
+                $this->_form->freeze('publiclink');
+            }
         }
     }
 

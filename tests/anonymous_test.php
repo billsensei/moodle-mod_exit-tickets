@@ -282,6 +282,8 @@ final class anonymous_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
         [$course, $exitticket, $questions] = $this->ticket_with_responses(true, 3);
         $CFG->backup_file_logger_level = \backup::LOG_NONE;
+        $token = bin2hex(random_bytes(16));
+        $DB->update_record('exitticket', (object) ['id' => $exitticket->id, 'publiclink' => 1, 'publictoken' => $token]);
 
         $bc = new \backup_controller(
             \backup::TYPE_1COURSE,
@@ -306,6 +308,8 @@ final class anonymous_test extends \advanced_testcase {
         }
         $this->assertSame(6, substr_count($xml, '<anonymousanswer>'));
         $this->assertStringNotContainsString('<anonymousanswer id=', $xml);
+        // The public link is not copied: a copy of the ticket never shares the original's address.
+        $this->assertStringNotContainsString($token, $xml);
         $keys = [];
         $pattern = '#<anonymousanswer>\s*<questionid>\d+</questionid>\s*<responsekey>([0-9a-f]{32})</responsekey>#';
         preg_match_all($pattern, $xml, $keys);
@@ -328,6 +332,9 @@ final class anonymous_test extends \advanced_testcase {
 
         $copy = $DB->get_record('exitticket', ['course' => $newcourse], '*', MUST_EXIST);
         $this->assertEquals(1, $copy->anonymous);
+        $this->assertEquals(0, $copy->publiclink);
+        $this->assertNull($copy->publictoken);
+        $this->assertSame($token, $DB->get_field('exitticket', 'publictoken', ['id' => $exitticket->id]));
         $this->assertCount(3, report::anonymous_rows($copy->id));
         $copyquestions = $DB->get_records('exitticket_question', ['exitticketid' => $copy->id]);
         $this->assertCount(2, $copyquestions);

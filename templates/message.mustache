@@ -31,5 +31,7 @@
     <h2>{{name}}</h2>
     {{#title}}<p class="h4">{{title}}</p>{{/title}}
     <p>{{text}}</p>
-    <p><a class="btn btn-secondary mod_exitticket-back" href="{{courseurl}}">{{#str}} backtocourse, mod_exitticket {{/str}}</a></p>
+    {{#courseurl}}
+        <p><a class="btn btn-secondary mod_exitticket-back" href="{{courseurl}}">{{#str}} backtocourse, mod_exitticket {{/str}}</a></p>
+    {{/courseurl}}
 </div>

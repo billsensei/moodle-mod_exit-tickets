@@ -90,7 +90,9 @@ foreach ($modes as $each) {
 echo $OUTPUT->tabtree($tabs, $mode);
 groups_print_activity_menu($cm, $pageurl);
 
-if (!$userids) {
+// An anonymous ticket with a public link has responses from people who are not enrolled, so a course with no
+// students, or a group with no members, still has results to show on the Summary and Individual pages.
+if (!$userids && !($anonymous && $exitticket->publiclink && $mode !== 'participants')) {
     $message = $userids === null ? 'nogroup' : 'nostudents';
     echo $OUTPUT->notification(get_string($message, 'mod_exitticket'), 'info', false);
     echo $OUTPUT->footer();
@@ -104,6 +106,9 @@ if ($anonymous) {
     }
 }
 echo html_writer::tag('p', get_string('submittedcount', 'mod_exitticket', participation::count($cm)));
+if ($anonymous && $exitticket->publiclink) {
+    echo html_writer::tag('p', get_string('publicresponses', 'mod_exitticket', report::anonymous_count($exitticket->id)));
+}
 $links = [];
 foreach ($anonymous && $access !== report::ANONYMOUS_OK ? [] : $formats as $format => $label) {
     $links[] = html_writer::link(

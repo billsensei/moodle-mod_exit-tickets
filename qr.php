@@ -23,6 +23,7 @@
  */
 
 use mod_exitticket\local\participation;
+use mod_exitticket\local\public_link;
 use mod_exitticket\local\qr;
 use mod_exitticket\local\questions;
 use mod_exitticket\local\ticket;
@@ -64,13 +65,24 @@ if ($availability === ticket::NOT_YET_OPEN) {
 } else if ($availability === ticket::CLOSED) {
     $warnings[] = get_string('closed', 'mod_exitticket', userdate($exitticket->timeclose));
 }
+if ($exitticket->publiclink && public_link::state($exitticket) === public_link::INACTIVE) {
+    $warnings[] = get_string('publicinactive', 'mod_exitticket');
+}
 if (!$cm->visible || !$course->visible) {
     $warnings[] = get_string('hiddenwarning', 'mod_exitticket');
 }
 
 // Reads any change of group before the menu is drawn.
+$canmanage = has_capability('moodle/course:manageactivities', $context);
+if ($canmanage && $exitticket->publiclink && optional_param('newlink', 0, PARAM_BOOL)) {
+    require_sesskey();
+    public_link::renew($exitticket->id);
+    redirect($pageurl, get_string('newlinkdone', 'mod_exitticket'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
 $count = participation::count($cm);
-$link = $viewurl->out(false);
+$public = $exitticket->publiclink && $exitticket->anonymous && $exitticket->publictoken;
+$link = $public ? public_link::url($exitticket)->out(false) : $viewurl->out(false);
 
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('mod_exitticket/qr', [
@@ -80,6 +92,11 @@ echo $OUTPUT->render_from_template('mod_exitticket/qr', [
     'warnings' => $warnings,
     'groupmenu' => groups_print_activity_menu($cm, $pageurl, true),
     'count' => $count ? get_string('submittedcount', 'mod_exitticket', $count) : get_string('nogroup', 'mod_exitticket'),
+    'public' => (bool) $public,
+    'loginurl' => $viewurl->out(false),
+    'canrenew' => $public && $canmanage,
+    'newlinkaction' => $pageurl->out(false),
+    'sesskey' => sesskey(),
     'refreshurl' => $pageurl->out(false),
     'backurl' => $viewurl->out(false),
 ]);

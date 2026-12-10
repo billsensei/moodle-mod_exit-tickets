@@ -69,7 +69,7 @@ class ticket_page implements renderable, templatable {
             }
             $text = file_rewrite_pluginfile_urls(
                 $question->questiontext,
-                'pluginfile.php',
+                $this->token() === '' ? 'pluginfile.php' : 'mod/exitticket/public_file.php/' . $this->token(),
                 $this->context->id,
                 'mod_exitticket',
                 'questiontext',
@@ -93,6 +93,15 @@ class ticket_page implements renderable, templatable {
     }
 
     /**
+     * The code of the public link, when this is the public page.
+     *
+     * @return string The code, or an empty string for a logged-in student.
+     */
+    private function token(): string {
+        return (string) ($this->page['publictoken'] ?? '');
+    }
+
+    /**
      * Template data for a question's media file.
      *
      * @param \stdClass $question The question.
@@ -113,14 +122,21 @@ class ticket_page implements renderable, templatable {
         $file = reset($files);
         // The kind of player comes from the MIME type Moodle stored for the file.
         $kind = explode('/', $file->get_mimetype())[0];
-        $url = \moodle_url::make_pluginfile_url(
-            $this->context->id,
-            'mod_exitticket',
-            'questionmedia',
-            $question->id,
-            $file->get_filepath(),
-            $file->get_filename()
-        );
+        if ($this->token() === '') {
+            $url = \moodle_url::make_pluginfile_url(
+                $this->context->id,
+                'mod_exitticket',
+                'questionmedia',
+                $question->id,
+                $file->get_filepath(),
+                $file->get_filename()
+            );
+        } else {
+            // Nobody is logged in on the public page, so its files come through a script that checks the code.
+            $path = '/' . $this->token() . '/' . $this->context->id . '/mod_exitticket/questionmedia/' . $question->id
+                . $file->get_filepath() . $file->get_filename();
+            $url = \moodle_url::make_file_url('/mod/exitticket/public_file.php', $path);
+        }
         $transcript = trim($question->mediatranscript ?? '');
         return [
             'id' => $question->id,

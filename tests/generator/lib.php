@@ -59,4 +59,29 @@ class mod_exitticket_generator extends testing_module_generator {
         $id = $DB->insert_record('exitticket_attempt', (object) $record);
         return $DB->get_record('exitticket_attempt', ['id' => $id], '*', MUST_EXIST);
     }
+
+    /**
+     * Creates one anonymous response: answers with no attempt, linked only by a random code.
+     *
+     * @param array $record Needs exitticketid and answers (question id => text or number); or answer, which goes to
+     *      the first question.
+     * @return string The code of the response.
+     */
+    public function create_anonymous_response(array $record): string {
+        global $DB;
+
+        $questions = $DB->get_records('exitticket_question', ['exitticketid' => $record['exitticketid']], 'sortorder, id');
+        $answers = $record['answers'] ?? [reset($questions)->id => $record['answer']];
+        $key = bin2hex(random_bytes(16));
+        foreach ($answers as $questionid => $value) {
+            $DB->insert_record('exitticket_answer', [
+                'attemptid' => 0,
+                'responsekey' => $key,
+                'questionid' => $questionid,
+                'answertext' => is_int($value) ? null : $value,
+                'answernum' => is_int($value) ? $value : null,
+            ]);
+        }
+        return $key;
+    }
 }

@@ -55,6 +55,12 @@ function exitticket_add_instance($data) {
     $data->timecreated = time();
     $data->timemodified = $data->timecreated;
     $data->anonymous = empty($data->anonymous) ? 0 : 1;
+    // The public link belongs to anonymous tickets only. Its code is made here, never taken from a form.
+    $data->publiclink = $data->anonymous && !empty($data->publiclink) ? 1 : 0;
+    if (empty($data->publictoken)) {
+        // Null, not an empty string: the code has a unique index.
+        $data->publictoken = $data->publiclink ? \mod_exitticket\local\public_link::new_token() : null;
+    }
     $data->id = $DB->insert_record('exitticket', $data);
     exitticket_update_calendar($data, $data->coursemodule);
     return $data->id;
@@ -71,11 +77,18 @@ function exitticket_update_instance($data) {
 
     $data->id = $data->instance;
     $data->timemodified = time();
-    // Fixed once a student has opened the ticket, whatever the form says.
-    if ($DB->record_exists('exitticket_attempt', ['exitticketid' => $data->id])) {
-        $data->anonymous = $DB->get_field('exitticket', 'anonymous', ['id' => $data->id], MUST_EXIST);
+    $existing = $DB->get_record('exitticket', ['id' => $data->id], '*', MUST_EXIST);
+    // Fixed once anyone has answered the ticket, whatever the form says.
+    if (\mod_exitticket\local\ticket::has_responses($data->id)) {
+        $data->anonymous = $existing->anonymous;
     } else {
         $data->anonymous = empty($data->anonymous) ? 0 : 1;
+    }
+    // The public link belongs to anonymous tickets only. Its code changes only through "New link".
+    unset($data->publictoken);
+    $data->publiclink = $data->anonymous && !empty($data->publiclink) ? 1 : 0;
+    if ($data->publiclink && empty($existing->publictoken)) {
+        $data->publictoken = \mod_exitticket\local\public_link::new_token();
     }
     $DB->update_record('exitticket', $data);
     exitticket_update_calendar($data, $data->coursemodule);
@@ -119,8 +132,8 @@ function exitticket_delete_instance($id) {
  * @param stdClass $course The course.
  * @param stdClass $cm The course module.
  * @param context $context The context of the file.
- * @param string $filearea questiontext or questionmedia.
- * @param array $args Question id, folders and file name.
+ * @param string $filearea questiontext, questionmedia or intro.
+ * @param array $args Question id (none for intro), folders and file name.
  * @param bool $forcedownload Whether to download instead of showing.
  * @param array $options Options for send_stored_file().
  * @return bool False if the file cannot be served; otherwise it is sent and the script ends.
@@ -156,28 +169,47 @@ function exitticket_force_download(stored_file $file, bool $requested): bool {
  * @param stdClass $course The course.
  * @param stdClass $cm The course module.
  * @param context $context The context of the file.
- * @param string $filearea questiontext or questionmedia.
- * @param array $args Question id, folders and file name.
+ * @param string $filearea questiontext, questionmedia or intro.
+ * @param array $args Question id (none for intro), folders and file name.
  * @return stored_file|null Null if there is no such file or the user may not have it.
  */
 function exitticket_get_question_file($course, $cm, $context, $filearea, array $args): ?stored_file {
-    global $DB;
-
-    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['questiontext', 'questionmedia'], true)) {
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['questiontext', 'questionmedia', 'intro'], true)) {
         return null;
     }
     require_login($course, true, $cm);
     if (!has_capability('mod/exitticket:view', $context)) {
         return null;
     }
+    return exitticket_find_file($cm->instance, $context, $filearea, $args);
+}
 
-    $questionid = (int) array_shift($args);
-    if (!$DB->record_exists('exitticket_question', ['id' => $questionid, 'exitticketid' => $cm->instance])) {
+/**
+ * Finds a file of a ticket, without asking who wants it. Callers decide that first.
+ *
+ * @param int $exitticketid The activity instance id.
+ * @param context_module $context The activity's context.
+ * @param string $filearea questiontext, questionmedia or intro.
+ * @param array $args Question id (none for intro), folders and file name.
+ * @return stored_file|null Null if there is no such file.
+ */
+function exitticket_find_file(int $exitticketid, context_module $context, string $filearea, array $args): ?stored_file {
+    global $DB;
+
+    if ($filearea === 'intro') {
+        $itemid = 0;
+    } else {
+        $itemid = (int) array_shift($args);
+        if (!$DB->record_exists('exitticket_question', ['id' => $itemid, 'exitticketid' => $exitticketid])) {
+            return null;
+        }
+    }
+    if (!$args) {
         return null;
     }
     $filename = array_pop($args);
     $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
-    $file = get_file_storage()->get_file($context->id, 'mod_exitticket', $filearea, $questionid, $filepath, $filename);
+    $file = get_file_storage()->get_file($context->id, 'mod_exitticket', $filearea, $itemid, $filepath, $filename);
     return $file && !$file->is_directory() ? $file : null;
 }
 
