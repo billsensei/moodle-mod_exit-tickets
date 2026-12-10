@@ -116,10 +116,16 @@ final class report_test extends \advanced_testcase {
     }
 
     public function test_spreadsheet_safe(): void {
-        foreach (['=1+1', '+1', '-1', '@SUM(A1)', '  =cmd', "\t=x"] as $text) {
+        $quoted = [
+            '=1+1', '+1', '-1', '@SUM(A1)', '  =cmd', "\t=x",
+            '＝1+1', '＋1', '－1', '＠SUM(A1)', "\u{200B}=x", "\u{3000}＝x",
+            "\xA0+1", "\xFF=x",
+        ];
+        foreach ($quoted as $text) {
             $this->assertSame("'" . $text, report::spreadsheet_safe($text), $text);
         }
-        foreach (['', '-', 'sheep', 'a=b', "'=x", '1 - 2', '長い'] as $text) {
+        $plain = ['', '-', 'sheep', 'a=b', "'=x", '1 - 2', '長い', '１＋２', 'a＝b', "\u{200B}"];
+        foreach ($plain as $text) {
             $this->assertSame($text, report::spreadsheet_safe($text), $text);
         }
     }

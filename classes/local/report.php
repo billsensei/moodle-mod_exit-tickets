@@ -254,18 +254,25 @@ class report {
      * Stops a spreadsheet reading a cell as a formula.
      *
      * A student's answer or name that starts with = + - or @ would be run by Excel or LibreOffice when the
-     * teacher opens the download. Moodle 5.1.10 and 5.3 do the same in core; this makes the plugin safe on
-     * earlier 5.1 releases too. Core sees the quote first, so a cell is never escaped twice.
+     * teacher opens the download. Spaces and invisible characters before it do not help, and the full-width
+     * forms are quoted too, in case a program folds them. Moodle 5.1.10 and 5.3 quote the plain characters
+     * in core; this also covers earlier 5.1 releases. Core sees the quote first, so a cell is never escaped
+     * twice.
      *
      * @param string $value The cell text.
      * @return string The text, with a leading quote if it could be a formula.
      */
     public static function spreadsheet_safe(string $value): string {
-        $trimmed = ltrim($value);
-        if ($trimmed !== '' && $trimmed !== '-' && strpos('=+-@', $trimmed[0]) !== false) {
-            return "'" . $value;
+        if ($value === '-') {
+            return $value;
         }
-        return $value;
+        $pattern = '/^[\s\p{Z}\p{C}]*[=+\-@\x{FF1D}\x{FF0B}\x{FF0D}\x{FF20}]/u';
+        $formula = preg_match($pattern, $value);
+        if ($formula === false) {
+            // Not valid UTF-8, so look at the bytes: control, space and high bytes may come first.
+            $formula = preg_match('/^[\x00-\x20\x7F-\xFF]*[=+\-@]/', $value);
+        }
+        return $formula ? "'" . $value : $value;
     }
 
     /**

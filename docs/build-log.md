@@ -1341,3 +1341,11 @@ audio and video are shown); F4, download cells that start with `= + - @` are quo
 Version 2026121002, release 1.1.2, no database change. Left open: F2 (the attempt starts on a GET, which
 is how the answering time begins), F3 (`PARAM_RAW` for `activetime`, checked right after), F5 (restore writes
 ticket fields as backed up; every output escapes them).
+
+## 1.1.3: the quoting rule covers full-width characters (2026-12-10)
+An automated security review of the 1.1.2 commit noted that `report::spreadsheet_safe()` looked only at the ASCII
+`= + - @` and only past plain spaces. It now uses a pattern that skips spaces, other separators and invisible or
+control characters, and also quotes the full-width forms (U+FF1D, U+FF0B, U+FF0D, U+FF20); invalid UTF-8 falls back to
+a byte pattern. Spreadsheets are not known to read the full-width forms as formulas (not tested in Excel), so this is
+precaution. A test with 14 quoted and 10 plain cells failed when the full-width characters were taken out of the
+pattern. Version 2026121003, release 1.1.3, no database change.
