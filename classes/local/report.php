@@ -251,6 +251,24 @@ class report {
     }
 
     /**
+     * Stops a spreadsheet reading a cell as a formula.
+     *
+     * A student's answer or name that starts with = + - or @ would be run by Excel or LibreOffice when the
+     * teacher opens the download. Moodle 5.1.10 and 5.3 do the same in core; this makes the plugin safe on
+     * earlier 5.1 releases too. Core sees the quote first, so a cell is never escaped twice.
+     *
+     * @param string $value The cell text.
+     * @return string The text, with a leading quote if it could be a formula.
+     */
+    public static function spreadsheet_safe(string $value): string {
+        $trimmed = ltrim($value);
+        if ($trimmed !== '' && $trimmed !== '-' && strpos('=+-@', $trimmed[0]) !== false) {
+            return "'" . $value;
+        }
+        return $value;
+    }
+
+    /**
      * Column headings and rows for the download.
      *
      * @param \context_module $context The activity context.
@@ -278,9 +296,9 @@ class report {
         $data = [];
         $viewfullnames = has_capability('moodle/site:viewfullnames', $context);
         foreach ($rows as $row) {
-            $record = [fullname($row, $viewfullnames)];
+            $record = [self::spreadsheet_safe(fullname($row, $viewfullnames))];
             foreach ($identity as $field) {
-                $record[] = (string) $row->$field;
+                $record[] = self::spreadsheet_safe((string) $row->$field);
             }
             $record[] = self::status_text($row->status);
             $record[] = $time($row->timestart);
@@ -289,7 +307,8 @@ class report {
             $record[] = self::is_idle($row) ? get_string('yes') : '';
             foreach ($questions as $question) {
                 $answer = $row->answers[$question->id] ?? null;
-                $record[] = $answer ? question_type::instance($question->qtype)->answer_text($question, $answer) : '';
+                $text = $answer ? question_type::instance($question->qtype)->answer_text($question, $answer) : '';
+                $record[] = self::spreadsheet_safe($text);
             }
             $data[] = $record;
         }
@@ -315,7 +334,8 @@ class report {
             $record = [$row->number];
             foreach ($questions as $question) {
                 $answer = $row->answers[$question->id] ?? null;
-                $record[] = $answer ? question_type::instance($question->qtype)->answer_text($question, $answer) : '';
+                $text = $answer ? question_type::instance($question->qtype)->answer_text($question, $answer) : '';
+                $record[] = self::spreadsheet_safe($text);
             }
             $data[] = $record;
         }

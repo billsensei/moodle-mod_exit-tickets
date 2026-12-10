@@ -1331,3 +1331,13 @@ for anonymous tickets, a stricter CI matrix). No database change. On Moodle 5.1.
 PHPUnit database reinstalled with no XMLDB warning, PHPUnit 61 tests / 278 assertions, Behat `@mod_exitticket`
 30 scenarios / 507 steps, phplint, phpcs (0 warnings), phpmd, savepoints, validate, mustache, grunt pass.
 Not verified: the items still listed under 1.1.0 (Excel, real phones, screen reader, 5.2 by hand).
+
+## Release preflight fixes, 1.1.2 (2026-12-10)
+A release preflight audit found five low findings and no blocker. Fixed two: F1, `exitticket_pluginfile()` passed the
+client's download flag through and I found no server-side check of the file picker's `accepted_types` in core (not
+tested with an upload), so a teacher could possibly store HTML or SVG and have it shown inline (now `exitticket_force_download()`: only images other than SVG,
+audio and video are shown); F4, download cells that start with `= + - @` are quoted by `report::spreadsheet_safe()`
+(core 5.1.10 and 5.3 do it too; this covers earlier 5.1 releases). Each new test failed with its fix switched off.
+Version 2026121002, release 1.1.2, no database change. Left open: F2 (the attempt starts on a GET, which
+is how the answering time begins), F3 (`PARAM_RAW` for `activetime`, checked right after), F5 (restore writes
+ticket fields as backed up; every output escapes them).

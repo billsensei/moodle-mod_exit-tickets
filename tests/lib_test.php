@@ -104,4 +104,25 @@ final class lib_test extends \advanced_testcase {
         assign_capability('mod/exitticket:view', CAP_PROHIBIT, $roleid, $context, true);
         $this->assertFalse(exitticket_pluginfile($course, $cm, $context, 'questionmedia', [$questionid, 'a.mp3'], false));
     }
+
+    public function test_only_pictures_sound_and_video_are_shown_in_the_browser(): void {
+        [, , $context, $questionid] = $this->setup_ticket();
+        $fs = get_file_storage();
+        $record = [
+            'contextid' => $context->id,
+            'component' => 'mod_exitticket',
+            'filearea' => 'questionmedia',
+            'itemid' => $questionid,
+            'filepath' => '/',
+        ];
+        $shown = ['a.jpg', 'a.png', 'a.gif', 'a.mp3', 'a.mp4', 'a.webm'];
+        $downloaded = ['a.html', 'a.svg', 'a.js', 'a.xml', 'a.pdf', 'a.txt'];
+        foreach (array_merge($shown, $downloaded) as $name) {
+            $file = $fs->create_file_from_string($record + ['filename' => $name], '<script>x()</script>');
+            $expected = in_array($name, $downloaded, true);
+            $this->assertSame($expected, exitticket_force_download($file, false), $name);
+            // A request for a download is always met.
+            $this->assertTrue(exitticket_force_download($file, true), $name);
+        }
+    }
 }

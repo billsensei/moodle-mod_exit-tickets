@@ -130,7 +130,24 @@ function exitticket_pluginfile($course, $cm, $context, $filearea, $args, $forced
     if (!$file) {
         return false;
     }
-    send_stored_file($file, null, 0, $forcedownload, $options);
+    send_stored_file($file, null, 0, exitticket_force_download($file, (bool) $forcedownload), $options);
+}
+
+/**
+ * Whether a question's file must be downloaded instead of shown in the browser.
+ *
+ * Only pictures, sound and video are shown. The file picker's type list is not checked on the server, so a
+ * teacher could store an HTML or SVG file, and shown inline it would run in a student's session.
+ *
+ * @param stored_file $file The file.
+ * @param bool $requested Whether the request asked for a download.
+ * @return bool True to download.
+ */
+function exitticket_force_download(stored_file $file, bool $requested): bool {
+    $mimetype = $file->get_mimetype();
+    $isimage = strpos($mimetype, 'image/') === 0 && $mimetype !== 'image/svg+xml';
+    $ismedia = $isimage || strpos($mimetype, 'audio/') === 0 || strpos($mimetype, 'video/') === 0;
+    return $requested || !$ismedia;
 }
 
 /**

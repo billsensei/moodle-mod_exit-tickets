@@ -103,14 +103,25 @@ final class report_test extends \advanced_testcase {
         foreach ($data as $row) {
             $this->assertSameSize($columns, $row);
         }
-        $this->assertSame(['sheep', 'a; c', '4', 'No', '=長い母音'], array_slice($data[0], -5));
+        // The plugin quotes the formula-like answer itself, so older Moodle releases are covered too.
+        $this->assertSame(['sheep', 'a; c', '4', 'No', "'=長い母音"], array_slice($data[0], -5));
 
         $path = \core\dataformat::write_data('responses', 'csv', $columns, $data);
         $csv = file_get_contents($path);
         // The byte order mark is what makes Excel read the file as UTF-8.
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
-        // Core stops a typed answer being run as a formula.
         $this->assertStringContainsString("'=長い母音", $csv);
+        // Core must not quote it a second time.
+        $this->assertStringNotContainsString("''=", $csv);
+    }
+
+    public function test_spreadsheet_safe(): void {
+        foreach (['=1+1', '+1', '-1', '@SUM(A1)', '  =cmd', "\t=x"] as $text) {
+            $this->assertSame("'" . $text, report::spreadsheet_safe($text), $text);
+        }
+        foreach (['', '-', 'sheep', 'a=b', "'=x", '1 - 2', '長い'] as $text) {
+            $this->assertSame($text, report::spreadsheet_safe($text), $text);
+        }
     }
 
     public function test_idle(): void {
