@@ -43,7 +43,7 @@ Feature: Anonymous exit ticket pages are accessible
     And I should see "1 of 3 students submitted"
     And the page should meet accessibility standards
     And I follow "Summary"
-    And I should see "Answers appear once at least 3 students have submitted"
+    And I should see "Answers appear once there are at least 3 responses"
     And the page should meet accessibility standards
     And I am on the "Anon" "exitticket activity editing" page
     And I should see "Anonymous responses"

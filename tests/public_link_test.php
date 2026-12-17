@@ -246,6 +246,31 @@ final class public_link_test extends \advanced_testcase {
         $this->assertSame($before, $DB->count_records('exitticket_answer'));
     }
 
+    public function test_the_response_total_line(): void {
+        global $DB;
+        [$exitticket, $questions] = $this->public_ticket();
+        $values = [reset($questions)->id => 'Kanji'];
+        $needed = (object) ['needed' => 3, 'count' => 0];
+        $this->assertSame(
+            get_string('publicresponsesneeded', 'mod_exitticket', $needed),
+            report::response_total_line($exitticket)
+        );
+        for ($i = 0; $i < 3; $i++) {
+            ticket::submit_public($questions, $values);
+        }
+
+        // Switching the link off keeps the line: the answers are still there.
+        $DB->set_field('exitticket', 'publiclink', 0, ['id' => $exitticket->id]);
+        $off = $DB->get_record('exitticket', ['id' => $exitticket->id]);
+        $this->assertSame(get_string('publicresponses', 'mod_exitticket', 3), report::response_total_line($off));
+
+        // A ticket that never had a link, or is not anonymous, has no line.
+        $off->publictoken = null;
+        $this->assertSame('', report::response_total_line($off));
+        $exitticket->anonymous = 0;
+        $this->assertSame('', report::response_total_line($exitticket));
+    }
+
     public function test_a_public_response_has_no_attempt_user_or_time(): void {
         global $DB;
         [$exitticket, $questions] = $this->public_ticket();

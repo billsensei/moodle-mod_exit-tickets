@@ -32,6 +32,7 @@
         "sesskey": "abc",
         "groupmenu": "",
         "count": "3 of 20 students submitted",
+        "total": "Responses in all, including those from the public link: 4",
         "refreshurl": "#",
         "backurl": "#"
     }
@@ -51,6 +52,9 @@
     <div class="mod_exitticket-noprint">
         {{{groupmenu}}}
         <p class="h4">{{count}}</p>
+        {{#total}}
+            <p>{{total}}</p>
+        {{/total}}
         <div class="d-flex flex-wrap justify-content-center gap-2">
             <a class="btn btn-secondary" href="{{refreshurl}}">{{#str}} updatecount, mod_exitticket {{/str}}</a>
             <button type="button" class="btn btn-secondary" data-action="copytoclipboard"

@@ -168,6 +168,18 @@ class public_link {
     }
 
     /**
+     * Whether an anonymous ticket has ever had a public link, so it may hold answers from people who are not enrolled.
+     *
+     * The code is kept when the link is switched off.
+     *
+     * @param \stdClass $exitticket The activity record.
+     * @return bool True if it is anonymous and has had a link.
+     */
+    public static function has_had_link(\stdClass $exitticket): bool {
+        return !empty($exitticket->anonymous) && !empty($exitticket->publictoken);
+    }
+
+    /**
      * The name of the cookie that says this device has answered.
      *
      * @param string $token The code from the link.

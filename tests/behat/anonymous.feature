@@ -93,7 +93,7 @@ Feature: Anonymous exit tickets
     And I follow "View responses"
     And I follow "Summary"
     Then I should see "2 of 3 students submitted"
-    And I should see "Answers appear once at least 3 students have submitted"
+    And I should see "Answers appear once there are at least 3 responses"
     And I should not see "Long vowels"
     And I should not see "Katakana"
     And "Download CSV" "link" should not exist

@@ -194,6 +194,26 @@ class report {
     }
 
     /**
+     * The line about how many responses there are, for a ticket that has had a public link.
+     *
+     * The count of students who submitted leaves public answers out, so the activity and QR code pages add this.
+     *
+     * @param \stdClass $exitticket The activity record.
+     * @return string The line, or '' if the ticket is not anonymous or has never had a public link.
+     */
+    public static function response_total_line(\stdClass $exitticket): string {
+        if (!public_link::has_had_link($exitticket)) {
+            return '';
+        }
+        $count = self::anonymous_count($exitticket->id);
+        if ($count < self::MIN_ANONYMOUS_RESPONSES) {
+            $a = (object) ['needed' => self::MIN_ANONYMOUS_RESPONSES, 'count' => $count];
+            return get_string('publicresponsesneeded', 'mod_exitticket', $a);
+        }
+        return get_string('publicresponses', 'mod_exitticket', $count);
+    }
+
+    /**
      * Whether the current user may see an anonymous ticket's results.
      *
      * @param \cm_info $cm The activity.

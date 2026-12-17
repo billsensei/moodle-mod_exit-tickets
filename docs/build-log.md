@@ -1375,3 +1375,13 @@ used without a lock (`public_link::accept()` now holds a per-ticket lock). Docum
 three responses can be met by anyone with the link adding filler answers, and public answers cannot be told apart from
 logged-in ones without changing the design, so the help text, README and CHANGES say the minimum is not a guarantee
 when the public link is on.
+
+2026-12-13, clean install from the 1.2.0 zip (before any tag): the public page threw a TypeError for a ticket with no
+description, because `$OUTPUT` was still Moodle's placeholder renderer. Formatting a description happens to replace
+it, and the Behat activity generator always writes one, even for an empty table cell, so no test saw it. Fixed with
+`$PAGE->get_renderer('core')` in `public.php`; `public_link.feature` now clears the description in the settings form.
+
+2026-12-13, phone test (before any tag): one public answer looked lost, because the activity and QR code pages count
+only enrolled students. They now add the total (`report::response_total_line()`), the too-few message says
+"responses", and the total and the no-students report depend on `public_link::has_had_link()` so that switching the
+link off does not hide answers. With no students to list, the report now opens on Summary.

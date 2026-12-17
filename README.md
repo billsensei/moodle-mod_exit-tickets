@@ -99,7 +99,7 @@ What changes is where the answers go:
   keeps one response's answers together. The student's own record keeps only that they
   submitted, and when, not how long they took.
 - The responses are shown as "Response 1, 2, 3..." in the order of those random codes, not the
-  order they arrived in. They are hidden until at least three students have submitted.
+  order they arrived in. They are hidden until there are at least three responses.
 - The Participants tab lists who has submitted, with no times. There is no reset for one
   student, because their answers cannot be found. Downloads have no names.
 - Results are not split by group, so in separate groups mode only teachers who can access all

@@ -2,7 +2,13 @@
 # Uses moodle-plugin-ci: https://moodlehq.github.io/moodle-plugin-ci/
 name: ci
 
-on: [push, pull_request]
+on:
+  # Tag pushes and documentation-only changes do not run CI, to save Actions minutes.
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
 
 jobs:
   test:

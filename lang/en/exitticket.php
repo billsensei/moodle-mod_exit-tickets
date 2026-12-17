@@ -29,7 +29,7 @@ $string['anonymous_desc'] = 'Do not keep who gave which answer';
 $string['anonymous_help'] = 'Students still log in, and you can still see who has submitted. But their answers are stored without their name or any link to their account, so neither you nor anyone who reads the report can tell which answers are whose.
 
 In an anonymous ticket:
-* the responses are shown as "Response 1, 2, 3..." in an order that does not follow who submitted first, and only once at least three students have submitted;
+* the responses are shown as "Response 1, 2, 3..." in an order that does not follow who submitted first, and only once there are at least three responses;
 * the report does not show when each student submitted or how long they took;
 * an answer cannot be reset for one student;
 * results cannot be limited to a group, so in separate groups mode only teachers who can access all groups see them.
@@ -41,7 +41,7 @@ $string['anonymousnotbygroup'] = 'Anonymous responses are not split by group: th
 $string['anonymousnotice'] = 'This ticket is anonymous. Your teacher will see that you submitted it, but not which answers are yours.';
 $string['anonymousreportnote'] = 'This ticket is anonymous. You can see who has submitted, but not which answers are theirs.';
 $string['anonymousticket'] = 'This ticket is anonymous: answers are not linked to names.';
-$string['anonymoustoofew'] = 'Answers appear once at least {$a} students have submitted, so that with only one or two it is not clear whose they are.';
+$string['anonymoustoofew'] = 'Answers appear once there are at least {$a} responses, so that with only one or two it is not clear whose they are.';
 $string['answeredcount'] = 'Answered: {$a}';
 $string['answeringas'] = 'Answering as: {$a}';
 $string['answeroptional'] = 'Answer optional';
@@ -155,6 +155,7 @@ $string['publicloginlink'] = 'Students who log in can use this address instead: 
 $string['publicnotice'] = 'You do not need to log in. Your answers are not linked to you in any way.';
 $string['publicqrnote'] = 'This code opens the public link. Students do not need to log in.';
 $string['publicresponses'] = 'Responses in all, including those from the public link: {$a}';
+$string['publicresponsesneeded'] = 'Answers appear once there are at least {$a->needed} responses, including those from the public link. So far: {$a->count}';
 $string['publictoomany'] = 'Many answers are coming in at once. Please try again in a minute.';
 $string['qrcode'] = 'QR code';
 $string['qrcodelabel'] = 'QR code that opens the exit ticket';

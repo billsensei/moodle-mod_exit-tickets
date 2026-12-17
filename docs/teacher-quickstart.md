@@ -71,7 +71,7 @@ stored with no link to their name or account.
 - Students are told on the ticket that it is anonymous, instead of seeing their name.
 - **Participants** shows each student as Submitted or not, without the time or how long it took.
 - **Summary**, **Individual** and the downloads show "Response 1, 2, 3..." in an order that does
-  not follow who submitted first. They appear only once at least three students have submitted,
+  not follow who submitted first. They appear only once there are at least three responses,
   so that with one or two it is not obvious whose they are.
 - You cannot reset one student's ticket, because their answers cannot be found.
 - Results cannot be limited to a group. In separate groups mode only teachers who can access all

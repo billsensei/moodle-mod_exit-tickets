@@ -23,6 +23,7 @@
  */
 
 use mod_exitticket\local\participation;
+use mod_exitticket\local\public_link;
 use mod_exitticket\local\question_types\question_type;
 use mod_exitticket\local\questions;
 use mod_exitticket\local\report;
@@ -32,7 +33,7 @@ use mod_exitticket\report\responses_table;
 require(__DIR__ . '/../../config.php');
 
 $id = required_param('id', PARAM_INT);
-$mode = optional_param('mode', 'participants', PARAM_ALPHA);
+$mode = optional_param('mode', '', PARAM_ALPHA);
 $download = optional_param('download', '', PARAM_ALPHA);
 
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'exitticket');
@@ -41,10 +42,17 @@ $context = \core\context\module::instance($cm->id);
 require_capability('mod/exitticket:viewreport', $context);
 
 $exitticket = $DB->get_record('exitticket', ['id' => $cm->instance], '*', MUST_EXIST);
-$modes = ['participants', 'summary', 'individual'];
-$mode = in_array($mode, $modes, true) ? $mode : 'participants';
-$pageurl = new moodle_url('/mod/exitticket/report.php', ['id' => $cm->id, 'mode' => $mode]);
 $name = format_string($exitticket->name, true, ['context' => $context, 'escape' => false]);
+
+// Reads any change of group before the menu is drawn.
+$userids = participation::students($cm);
+
+// With nobody to list, a ticket that has had a public link opens on its answers, not on an empty list of students.
+$modes = ['participants', 'summary', 'individual'];
+if (!in_array($mode, $modes, true)) {
+    $mode = !$userids && public_link::has_had_link($exitticket) ? 'summary' : 'participants';
+}
+$pageurl = new moodle_url('/mod/exitticket/report.php', ['id' => $cm->id, 'mode' => $mode]);
 
 $PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('responses', 'mod_exitticket') . ': ' . format_string($exitticket->name));
@@ -53,8 +61,6 @@ $PAGE->set_heading(format_string($course->fullname));
 $questions = questions::all($exitticket->id);
 $anonymous = !empty($exitticket->anonymous);
 $access = $anonymous ? report::anonymous_access($cm, $context) : report::ANONYMOUS_OK;
-// Reads any change of group before the menu is drawn.
-$userids = participation::students($cm);
 
 // Spreadsheets only: core's HTML and PDF writers would not escape what students typed.
 $formats = array_intersect_key(
@@ -90,9 +96,9 @@ foreach ($modes as $each) {
 echo $OUTPUT->tabtree($tabs, $mode);
 groups_print_activity_menu($cm, $pageurl);
 
-// An anonymous ticket with a public link has responses from people who are not enrolled, so a course with no
+// An anonymous ticket that has had a public link may have responses from people who are not enrolled, so a course with no
 // students, or a group with no members, still has results to show on the Summary and Individual pages.
-if (!$userids && !($anonymous && $exitticket->publiclink && $mode !== 'participants')) {
+if (!$userids && !(public_link::has_had_link($exitticket) && $mode !== 'participants')) {
     $message = $userids === null ? 'nogroup' : 'nostudents';
     echo $OUTPUT->notification(get_string($message, 'mod_exitticket'), 'info', false);
     echo $OUTPUT->footer();
@@ -106,7 +112,7 @@ if ($anonymous) {
     }
 }
 echo html_writer::tag('p', get_string('submittedcount', 'mod_exitticket', participation::count($cm)));
-if ($anonymous && $exitticket->publiclink) {
+if (public_link::has_had_link($exitticket)) {
     echo html_writer::tag('p', get_string('publicresponses', 'mod_exitticket', report::anonymous_count($exitticket->id)));
 }
 $links = [];

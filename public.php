@@ -71,6 +71,9 @@ if ($state === public_link::INACTIVE) {
     }
 }
 
+// Until something uses it, $OUTPUT is only a placeholder here, and the ticket page needs a real renderer.
+$output = $PAGE->get_renderer('core');
+
 if ($text === '' && $exitticket && $state === public_link::OPEN) {
     $raw = [];
     $errors = [];
@@ -130,14 +133,14 @@ if ($text === '' && $exitticket && $state === public_link::OPEN) {
             'courseurl' => '',
             'generalerror' => $generalerror,
         ]);
-        $data = $page->export_for_template($OUTPUT);
+        $data = $page->export_for_template($output);
         $data['haserrors'] = (bool) $errors;
         $data['attemptid'] = 0;
-        $body = $OUTPUT->render_from_template('mod_exitticket/ticket', $data);
+        $body = $output->render_from_template('mod_exitticket/ticket', $data);
     }
 }
 if ($body === '') {
-    $body = $OUTPUT->render_from_template(
+    $body = $output->render_from_template(
         'mod_exitticket/message',
         ['name' => $name, 'title' => $title, 'text' => $text, 'courseurl' => '']
     );

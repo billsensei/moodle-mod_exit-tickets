@@ -25,6 +25,7 @@
 use mod_exitticket\local\participation;
 use mod_exitticket\local\question_types\question_type;
 use mod_exitticket\local\questions;
+use mod_exitticket\local\report;
 use mod_exitticket\local\ticket;
 use mod_exitticket\output\ticket_page;
 
@@ -98,6 +99,10 @@ if ($dashboard) {
         echo html_writer::tag('p', $count
             ? get_string('submittedcount', 'mod_exitticket', $count)
             : get_string('nogroup', 'mod_exitticket'));
+        $total = report::response_total_line($exitticket);
+        if ($total !== '') {
+            echo html_writer::tag('p', $total);
+        }
         $url = new moodle_url('/mod/exitticket/qr.php', ['id' => $cm->id]);
         echo html_writer::link($url, get_string('showqr', 'mod_exitticket'), ['class' => 'btn btn-primary me-2']);
         $url = new moodle_url('/mod/exitticket/report.php', ['id' => $cm->id]);

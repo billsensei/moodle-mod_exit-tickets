@@ -26,6 +26,7 @@ use mod_exitticket\local\participation;
 use mod_exitticket\local\public_link;
 use mod_exitticket\local\qr;
 use mod_exitticket\local\questions;
+use mod_exitticket\local\report;
 use mod_exitticket\local\ticket;
 
 require(__DIR__ . '/../../config.php');
@@ -92,6 +93,7 @@ echo $OUTPUT->render_from_template('mod_exitticket/qr', [
     'warnings' => $warnings,
     'groupmenu' => groups_print_activity_menu($cm, $pageurl, true),
     'count' => $count ? get_string('submittedcount', 'mod_exitticket', $count) : get_string('nogroup', 'mod_exitticket'),
+    'total' => report::response_total_line($exitticket),
     'public' => (bool) $public,
     'loginurl' => $viewurl->out(false),
     'canrenew' => $public && $canmanage,

@@ -25,6 +25,18 @@ Feature: Answer an anonymous exit ticket without logging in
       | Off        | shorttext | What was hard? |
       | Named      | shorttext | What was hard? |
 
+  Scenario: A ticket with no description can be answered without logging in
+    # The generator always writes a description, even for an empty table cell, so clear it in the settings form.
+    Given I am on the "Public" "exitticket activity editing" page logged in as teacher1
+    And I set the field "Description" to ""
+    And I press "Save and display"
+    And I log out
+    When I visit "/mod/exitticket/public.php?t=0123456789abcdef0123456789abcdef"
+    Then I should see "What was hard?"
+    And I set the field "Your answer" to "Short vowels"
+    And I press "Submit"
+    And I should see "Your answers have been sent."
+
   Scenario: Someone who is not logged in answers once from a browser
     When I visit "/mod/exitticket/public.php?t=0123456789abcdef0123456789abcdef"
     Then I should see "You do not need to log in. Your answers are not linked to you in any way."
@@ -37,6 +49,30 @@ Feature: Answer an anonymous exit ticket without logging in
     And I visit "/mod/exitticket/public.php?t=0123456789abcdef0123456789abcdef"
     And I should see "You have already answered from this device. Thank you."
     And I should not see "Your answer"
+
+  @javascript
+  Scenario: The activity and QR code pages count public answers, also after the link is switched off
+    Given the following "mod_exitticket > anonymous responses" exist:
+      | exitticket | answer        |
+      | Public     | Long vowels   |
+    When I am on the "Public" "exitticket activity" page logged in as teacher1
+    Then I should see "Answers appear once there are at least 3 responses, including those from the public link. So far: 1"
+    And I follow "Show QR code"
+    And I should see "So far: 1"
+    Given the following "mod_exitticket > anonymous responses" exist:
+      | exitticket | answer        |
+      | Public     | Short vowels  |
+      | Public     | Pitch accent  |
+    When I am on the "Public" "exitticket activity editing" page
+    And I set the field "Public link" to "0"
+    And I press "Save and display"
+    Then I should see "Responses in all, including those from the public link: 3"
+    # The course has no students, and the report still shows the answers.
+    And I follow "View responses"
+    And I should see "Responses in all, including those from the public link: 3"
+    And I should not see "There are no students to show."
+    And I follow "Participants"
+    And I should see "There are no students to show."
 
   Scenario: A link that is off, wrong or for another kind of ticket opens nothing
     When I visit "/mod/exitticket/public.php?t=ffffffffffffffffffffffffffffffff"
@@ -92,9 +128,9 @@ Feature: Answer an anonymous exit ticket without logging in
     And I log in as "teacher1"
     When I am on the "Public" "exitticket activity" page
     And I follow "View responses"
-    Then I should see "There are no students to show."
+    Then I should see "Responses in all, including those from the public link: 3"
+    And I should not see "There are no students to show."
     And I follow "Individual"
-    And I should see "Responses in all, including those from the public link: 3"
     And I should see "Long vowels"
     And I should see "Katakana"
     And I should not see "Terry" in the "region-main" "region"
