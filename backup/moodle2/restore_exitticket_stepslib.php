@@ -53,6 +53,9 @@ class restore_exitticket_activity_structure_step extends restore_activity_struct
         $data->course = $this->get_courseid();
         $data->timeopen = $this->apply_date_offset($data->timeopen);
         $data->timeclose = $this->apply_date_offset($data->timeclose);
+        // Backups never hold the public link. A file that does was edited, and its author would know the code.
+        $data->publiclink = 0;
+        $data->publictoken = null;
         $this->apply_activity_instance($DB->insert_record('exitticket', $data));
     }
 

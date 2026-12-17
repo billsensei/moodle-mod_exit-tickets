@@ -221,13 +221,16 @@ final class public_link_test extends \advanced_testcase {
         global $DB;
         [$exitticket, $questions] = $this->public_ticket();
         $values = [reset($questions)->id => 'Kanji'];
+        $this->mock_clock_with_frozen(6000);
         \cache::make('mod_exitticket', 'publicthrottle')->purge();
 
         $this->assertSame(public_link::ACCEPTED, public_link::accept($exitticket->id, $questions, $values));
         $this->assertSame(1, report::anonymous_count($exitticket->id));
 
         // Flooded: nothing more is saved.
-        \cache::make('mod_exitticket', 'publicthrottle')->set($exitticket->id, public_link::PER_MINUTE);
+        for ($i = 1; $i < public_link::PER_MINUTE; $i++) {
+            public_link::within_rate_limit($exitticket->id);
+        }
         $this->assertSame(public_link::TOO_MANY, public_link::accept($exitticket->id, $questions, $values));
         $this->assertSame(1, report::anonymous_count($exitticket->id));
 
@@ -305,6 +308,7 @@ final class public_link_test extends \advanced_testcase {
 
     public function test_answers_per_minute_are_limited(): void {
         [$exitticket] = $this->public_ticket();
+        $clock = $this->mock_clock_with_frozen(6000);
         \cache::make('mod_exitticket', 'publicthrottle')->purge();
 
         for ($i = 0; $i < public_link::PER_MINUTE; $i++) {
@@ -313,6 +317,70 @@ final class public_link_test extends \advanced_testcase {
         $this->assertFalse(public_link::within_rate_limit($exitticket->id));
         // Another ticket has its own count.
         $this->assertTrue(public_link::within_rate_limit($exitticket->id + 1));
+        // The next minute starts again.
+        $clock->bump(MINSECS);
+        $this->assertTrue(public_link::within_rate_limit($exitticket->id));
+    }
+
+    public function test_answers_spread_over_many_minutes_are_not_limited(): void {
+        [$exitticket] = $this->public_ticket();
+        $clock = $this->mock_clock_with_frozen(6000);
+        \cache::make('mod_exitticket', 'publicthrottle')->purge();
+
+        // Never a whole minute without an answer, and more answers in all than one minute takes.
+        for ($i = 0; $i <= public_link::PER_MINUTE; $i++) {
+            $this->assertTrue(public_link::within_rate_limit($exitticket->id), (string) $i);
+            $clock->bump(30);
+        }
+    }
+
+    public function test_restore_ignores_a_link_written_into_the_backup(): void {
+        global $CFG, $DB, $USER;
+        require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
+        require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
+        [$exitticket, , $cm] = $this->public_ticket();
+        $this->setAdminUser();
+        $CFG->backup_file_logger_level = \backup::LOG_NONE;
+
+        $bc = new \backup_controller(
+            \backup::TYPE_1ACTIVITY,
+            $cm->id,
+            \backup::FORMAT_MOODLE,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $USER->id
+        );
+        $backupid = $bc->get_backupid();
+        $bc->execute_plan();
+        $bc->destroy();
+
+        $files = glob(make_backup_temp_directory($backupid) . '/activities/exitticket_*/exitticket.xml');
+        $this->assertCount(1, $files);
+        $forged = str_repeat('a', 32);
+        $xml = file_get_contents($files[0]);
+        // Beside the other fields of the ticket, before its child elements.
+        $added = "</timemodified><publiclink>1</publiclink><publictoken>{$forged}</publictoken>";
+        $edited = str_replace('</timemodified>', $added, $xml, $replaced);
+        $this->assertSame(1, $replaced);
+        file_put_contents($files[0], $edited);
+
+        $rc = new \restore_controller(
+            $backupid,
+            $exitticket->course,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $USER->id,
+            \backup::TARGET_CURRENT_ADDING
+        );
+        $this->assertTrue($rc->execute_precheck());
+        $rc->execute_plan();
+        $rc->destroy();
+
+        $copies = $DB->get_records_select('exitticket', 'id <> ?', [$exitticket->id]);
+        $this->assertCount(1, $copies);
+        $copy = reset($copies);
+        $this->assertEquals(0, $copy->publiclink);
+        $this->assertNull($copy->publictoken);
     }
 
     public function test_a_ticket_takes_only_so_many_responses(): void {

@@ -1,10 +1,8 @@
-# Changes in 1.2.0
+# Changes in 1.2.1
 
-- New: **Public link**. An anonymous ticket can also be answered without logging in. Tick *Public link* in the settings; the QR code page then shows a link with a random code, students scan it and answer, and the teacher can switch it off or make a new link (the old one stops working). One answer per browser (a cookie, so approximate), at most 500 responses and 120 a minute. Answers are stored exactly like logged-in anonymous ones, with no user, attempt, time or log entry, and are mixed in the same results (shown from three responses). The report works with no student enrolled.
-- The minimum of three responses is not a guarantee when the link is on, because anyone with the link can add answers; the help text and README say so. A ticket handles one public answer at a time, so concurrent requests cannot pass the 500-response and 120-a-minute limits, and a section or subsection that is hidden or restricted stops the link too.
-- The activity and QR code pages now show the total number of responses for a ticket with a public link, and say when three are still needed. The total, and the report in a course with no students, stay after the link is switched off. With no students to list, the report opens on the Summary tab.
-- The public page works for a ticket with no description (it crashed in the first 1.2.0 build).
-- The link works only while the ticket is open and its activity, section and course are visible, and not when the activity has an access restriction. It is not copied by backup, restore or duplication. The page uses no Moodle theme or session, and its pictures, sound and video come through `public_file.php`, which works only with the link.
-- Fixed: pictures and files in an activity description (intro) now display; before, they were refused.
-- The settings form's anonymous choice is now also fixed once anyone has answered through the public link; the question list locks then too.
-- Database: `exitticket.publiclink` and `exitticket.publictoken` (unique) added, and a cache definition for the answer rate limit. The upgrade is automatic.
+- Changed: the plugin is now called Exit Tickets Plus. The component is still `mod_exitticket`, so existing activities and data are unaffected.
+- Fixed: the public link's limit of 120 answers a minute now counts each minute on its own. Before, it went on counting while answers kept arriving less than a minute apart, so a large class could be refused.
+- Fixed: restoring a backup never switches on a public link, even if the backup file was edited to hold one.
+- Fixed: students can no longer fetch a question's picture, sound or video by its address before the ticket opens or after it closes.
+- Fixed: a scale label over 100 characters shows a message instead of a database error.
+- Fixed: the student's name is escaped in the message shown after a reset.

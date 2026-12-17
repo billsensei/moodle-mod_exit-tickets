@@ -1,5 +1,5 @@
 @mod @mod_exitticket
-Feature: Answer an Exit Ticket
+Feature: Answer an Exit Tickets Plus activity
   In order to give feedback at the end of a class
   As a student
   I need to answer the questions and send them once

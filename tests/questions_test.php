@@ -226,6 +226,10 @@ final class questions_test extends \advanced_testcase {
             'repeated option' => ['multiselect', ['option0' => 'A', 'option1' => 'A'], ['option0']],
             'two options' => ['multiselect', ['option0' => 'A', 'option1' => 'B'], []],
             'scale without labels' => ['scale', ['scalelow' => ' '], ['scalelow', 'scalehigh']],
+            'scale labels too long' => [
+                'scale', ['scalelow' => str_repeat('a', 101), 'scalehigh' => str_repeat('é', 101)], ['scalelow', 'scalehigh'],
+            ],
+            'scale labels at the limit' => ['scale', ['scalelow' => 'Low', 'scalehigh' => str_repeat('é', 100)], []],
             'yes or no' => ['yesno', [], []],
             'short text' => ['shorttext', [], []],
         ];

@@ -174,12 +174,22 @@ function exitticket_force_download(stored_file $file, bool $requested): bool {
  * @return stored_file|null Null if there is no such file or the user may not have it.
  */
 function exitticket_get_question_file($course, $cm, $context, $filearea, array $args): ?stored_file {
+    global $DB;
+
     if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['questiontext', 'questionmedia', 'intro'], true)) {
         return null;
     }
     require_login($course, true, $cm);
     if (!has_capability('mod/exitticket:view', $context)) {
         return null;
+    }
+    // Students see the questions only while the ticket is open, so the questions' files are refused outside that time.
+    $isteacher = has_any_capability(['moodle/course:manageactivities', 'mod/exitticket:viewreport'], $context);
+    if ($filearea !== 'intro' && !$isteacher) {
+        $times = $DB->get_record('exitticket', ['id' => $cm->instance], 'timeopen, timeclose', MUST_EXIST);
+        if (\mod_exitticket\local\ticket::availability($times) !== \mod_exitticket\local\ticket::OPEN) {
+            return null;
+        }
     }
     return exitticket_find_file($cm->instance, $context, $filearea, $args);
 }

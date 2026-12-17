@@ -226,11 +226,14 @@ class public_link {
      */
     public static function within_rate_limit(int $exitticketid): bool {
         $cache = \cache::make('mod_exitticket', 'publicthrottle');
-        $count = (int) $cache->get($exitticketid);
+        // The minute is part of the key. Writing a cache entry restarts its expiry, so one key per ticket would go on
+        // counting for as long as answers kept coming less than a minute apart.
+        $key = $exitticketid . '_' . intdiv(\core\di::get(\core\clock::class)->time(), MINSECS);
+        $count = (int) $cache->get($key);
         if ($count >= self::PER_MINUTE) {
             return false;
         }
-        $cache->set($exitticketid, $count + 1);
+        $cache->set($key, $count + 1);
         return true;
     }
 

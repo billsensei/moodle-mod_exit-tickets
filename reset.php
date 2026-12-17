@@ -59,7 +59,7 @@ $user = core_user::get_user($userid, '*', MUST_EXIST);
 
 if ($confirm && data_submitted() && confirm_sesskey()) {
     report::reset($exitticket->id, $userid);
-    $done = get_string('resetdone', 'mod_exitticket', fullname($user));
+    $done = get_string('resetdone', 'mod_exitticket', s(fullname($user)));
     redirect($reporturl, $done, null, \core\output\notification::NOTIFY_SUCCESS);
 }
 

@@ -1,5 +1,5 @@
 @mod @mod_exitticket
-Feature: Show the Exit Ticket QR code
+Feature: Show the Exit Tickets Plus QR code
   In order to collect feedback at the end of a class
   As a teacher
   I need to show a code that students can scan

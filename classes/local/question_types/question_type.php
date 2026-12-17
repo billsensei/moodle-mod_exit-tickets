@@ -88,6 +88,7 @@ abstract class question_type {
      * @return mixed
      */
     public function request_answer(int $questionid): mixed {
+        // Raw so that a short answer keeps characters such as "<". clean_answer() checks it, and output escapes it.
         return optional_param('q' . $questionid, null, PARAM_RAW);
     }
 

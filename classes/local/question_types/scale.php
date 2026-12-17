@@ -28,6 +28,9 @@ namespace mod_exitticket\local\question_types;
  * A scale from 1 to 5 with a label at each end.
  */
 class scale extends choice_based {
+    /** @var int Most characters in a label, the width of its database column. */
+    const MAX_LABEL_LENGTH = 100;
+
     #[\Override]
     public function choices(\stdClass $question): array {
         return [1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'];
@@ -49,6 +52,8 @@ class scale extends choice_based {
         foreach (['scalelow', 'scalehigh'] as $field) {
             if (trim($data[$field] ?? '') === '') {
                 $errors[$field] = get_string('required');
+            } else if (\core_text::strlen(trim($data[$field])) > self::MAX_LABEL_LENGTH) {
+                $errors[$field] = get_string('error:toolong', 'mod_exitticket', self::MAX_LABEL_LENGTH);
             }
         }
         return $errors;

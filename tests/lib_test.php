@@ -91,6 +91,36 @@ final class lib_test extends \advanced_testcase {
         }
     }
 
+    public function test_question_files_are_refused_to_students_outside_the_opening_times(): void {
+        global $DB;
+        [$course, $cm, $context, $questionid] = $this->setup_ticket();
+        foreach (['questionmedia' => $questionid, 'intro' => 0] as $area => $itemid) {
+            get_file_storage()->create_file_from_string([
+                'contextid' => $context->id,
+                'component' => 'mod_exitticket',
+                'filearea' => $area,
+                'itemid' => $itemid,
+                'filepath' => '/',
+                'filename' => 'words.txt',
+            ], 'Content');
+        }
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $teacher = $this->getDataGenerator()->create_and_enrol($course, 'teacher');
+        $media = fn() => exitticket_get_question_file($course, $cm, $context, 'questionmedia', [$questionid, 'words.txt']);
+
+        foreach (['timeopen' => time() + HOURSECS, 'timeclose' => time() - HOURSECS] as $field => $time) {
+            $DB->set_field('exitticket', $field, $time, ['id' => $cm->instance]);
+            $this->setUser($student);
+            $this->assertNull($media(), $field);
+            $this->assertNotNull(exitticket_get_question_file($course, $cm, $context, 'intro', ['words.txt']), $field);
+            $this->setUser($teacher);
+            $this->assertNotNull($media(), $field);
+            $DB->set_field('exitticket', $field, 0, ['id' => $cm->instance]);
+        }
+        $this->setUser($student);
+        $this->assertNotNull($media());
+    }
+
     public function test_wrong_area_question_or_capability_is_refused(): void {
         global $DB;
         [$course, $cm, $context, $questionid] = $this->setup_ticket();

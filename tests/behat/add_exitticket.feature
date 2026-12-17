@@ -1,8 +1,8 @@
 @mod @mod_exitticket
-Feature: Add an Exit Ticket to a course
+Feature: Add an Exit Tickets Plus activity to a course
   In order to collect feedback at the end of a class
   As a teacher
-  I need to add an Exit Ticket activity
+  I need to add an Exit Tickets Plus activity
 
   Background:
     Given the following "users" exist:
@@ -29,5 +29,5 @@ Feature: Add an Exit Ticket to a course
   Scenario: The plugin is listed in the plugins overview
     Given I log in as "admin"
     When I navigate to "Plugins > Plugins overview" in site administration
-    Then I should see "Exit Ticket"
+    Then I should see "Exit Tickets Plus"
     And I should see "mod_exitticket"

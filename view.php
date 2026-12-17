@@ -166,7 +166,7 @@ if (!$preview && data_submitted() && optional_param('submitticket', 0, PARAM_BOO
     } else {
         [$values, $errors] = ticket::check($questions, $raw);
         if (!$errors) {
-            // Sent by the page's script; empty when JavaScript is off.
+            // Sent by the page's script; empty when JavaScript is off. Raw, because PARAM_INT would turn empty into 0.
             $activetime = optional_param('activetime', '', PARAM_RAW);
             $activetime = ctype_digit($activetime) ? (int) $activetime : null;
             ticket::submit($attempt->id, $questions, $values, $activetime);

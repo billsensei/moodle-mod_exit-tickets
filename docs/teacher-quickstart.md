@@ -1,17 +1,17 @@
-# Exit Ticket: teacher quick-start
+# Exit Tickets Plus: teacher quick-start
 
 One ticket, a few minutes before the bell. Students scan a QR code, answer on their phones, and
 you read the results.
 
 ## 1. Add the ticket
 
-In your course, turn editing on, choose **Add an activity or resource**, then **Exit Ticket**.
+In your course, turn editing on, choose **Add an activity or resource**, then **Exit Tickets Plus**.
 Give it a name. Optionally set **Open the ticket** and **Close the ticket** times under
 Availability. Tick **Anonymous responses** under Privacy if you do not want to know who wrote
 which answer (see "Anonymous tickets" below). Under Activity completion, "Student must submit the
 exit ticket" is ticked by default. Press **Save and display**.
 
-![The settings page for a new Exit Ticket](images/01-add-activity.png)
+![The settings page for a new Exit Tickets Plus activity](images/01-add-activity.png)
 
 ## 2. Write the questions
 

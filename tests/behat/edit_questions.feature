@@ -1,5 +1,5 @@
 @mod @mod_exitticket @javascript @_file_upload
-Feature: Write the questions of an Exit Ticket
+Feature: Write the questions of an Exit Tickets Plus activity
   In order to ask students about a class
   As a teacher
   I need to add, order and delete questions with media

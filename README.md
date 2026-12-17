@@ -1,16 +1,16 @@
-# Exit Ticket (mod_exitticket)
+# Exit Tickets Plus (mod_exitticket)
 
-An end-of-class exit ticket for Moodle. A teacher adds an **Exit Ticket** activity with one to
+An end-of-class exit ticket for Moodle. A teacher adds an **Exit Tickets Plus** activity with one to
 five questions. At the end of class the teacher shows a QR code on the projector, students scan
 it with their phones, log in to Moodle if needed, answer and press Submit. The teacher sees who
 answered, how long it took, a summary of each question and every student's answers, and can
 download them as CSV, Excel or ODS.
 
-**Status:** 1.0.0 (stable). Piloted with a real class on phones before release.
+**Status:** 1.2.1 (stable). The first release was piloted with a real class on phones.
 
 ## Requirements
 
-- Moodle 5.1, 5.2 or 5.3 (tested on 5.1.10 and 5.3.2; 5.2 is inside the range but not tested).
+- Moodle 5.1, 5.2 or 5.3.
 - Students' phones must be able to reach the site's address (`$CFG->wwwroot`): the QR code holds
   that address. A site that is only reachable as `localhost`, or only on a school network,
   will not work from a phone on mobile data.
@@ -21,7 +21,7 @@ You need to be a site administrator.
 
 ### From the zip file
 
-1. Download `mod_exitticket_1.0.0.zip`. Do not unzip it.
+1. Download `mod_exitticket_1.2.1.zip`. Do not unzip it.
 2. Go to **Site administration > Plugins > Install plugins**.
 3. Press **Choose a file...**, then **Upload a file**, choose the zip and press
    **Upload this file**. (If Moodle does not pick the plugin type by itself, press **Show more...**
@@ -46,16 +46,16 @@ You need to be a site administrator.
 
 ### Check that it worked
 
-Open **Site administration > Plugins > Plugins overview**. "Exit Ticket" (`mod_exitticket`)
-should be listed as an activity module, version 1.0.0. In any course, turn editing on and use
-**Add an activity or resource** to add an **Exit Ticket**.
+Open **Site administration > Plugins > Plugins overview**. "Exit Tickets Plus" (`mod_exitticket`)
+should be listed as an activity module, version 1.2.1. In any course, turn editing on and use
+**Add an activity or resource** to add an **Exit Tickets Plus** activity.
 
 ## Using it
 
 See `docs/teacher-quickstart.md` in the repository for a one-page guide with screenshots, and
 `docs/student-note.md` for three lines you can paste into a course. In short:
 
-1. Add an Exit Ticket, open it and choose **Edit questions**.
+1. Add an Exit Tickets Plus activity, open it and choose **Edit questions**.
 2. Choose **Show QR code** and project it.
 3. Choose **Responses** to see who answered and what.
 
@@ -168,8 +168,8 @@ Adding and editing questions needs `moodle/course:manageactivities`.
 
 ## Uninstall
 
-**Site administration > Plugins > Plugins overview**, then **Uninstall** next to Exit Ticket.
-This deletes every Exit Ticket in every course, with all questions and answers. Back up first.
+**Site administration > Plugins > Plugins overview**, then **Uninstall** next to Exit Tickets Plus.
+This deletes every Exit Tickets Plus activity in every course, with all questions and answers. Back up first.
 
 ## Licence
 

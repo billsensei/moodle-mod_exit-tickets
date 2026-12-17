@@ -1385,3 +1385,11 @@ it, and the Behat activity generator always writes one, even for an empty table 
 only enrolled students. They now add the total (`report::response_total_line()`), the too-few message says
 "responses", and the total and the no-students report depend on `public_link::has_had_link()` so that switching the
 link off does not hide answers. With no students to list, the report now opens on Summary.
+
+## 1.2.1: fixes from a release preflight (2026-12-17)
+A preflight of the 1.2.0 tag found five defects, fixed as listed in CHANGES.md, and `PARAM_RAW` reads with no
+stated reason, now commented. The rate limit is a fixed window (the cache key holds the minute), so up to twice the
+limit can pass across the boundary between two minutes. Version 2026121700, release 1.2.1, no database change.
+
+Renamed to Exit Tickets Plus (2026-12-18): display name only; the component, folder and tables keep `exitticket`.
+PHPUnit (85 tests) and Behat (43 scenarios) passed again on 5.3; not re-run on 5.1.

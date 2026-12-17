@@ -31,6 +31,7 @@ class multiselect extends multichoice {
     #[\Override]
     public function request_answer(int $questionid): mixed {
         // Raw for the same reason as the parent: clean_answer() checks each value.
+        // Raw so that a bad value is reported, not turned into a good one. clean_answer() accepts listed numbers only.
         return optional_param_array('q' . $questionid, [], PARAM_RAW);
     }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 (2026-12-17)
+
+- Changed: the plugin is now called Exit Tickets Plus. The component is still `mod_exitticket`, so existing activities and data are unaffected.
+- Fixed: the public link's limit of 120 answers a minute now counts each minute on its own. Before, it went on counting while answers kept arriving less than a minute apart, so a large class could be refused.
+- Fixed: restoring a backup never switches on a public link, even if the backup file was edited to hold one.
+- Fixed: students can no longer fetch a question's picture, sound or video by its address before the ticket opens or after it closes.
+- Fixed: a scale label over 100 characters shows a message instead of a database error.
+- Fixed: the student's name is escaped in the message shown after a reset.
+
 ## 1.2.0 (2026-12-10)
 
 - New: **Public link**. An anonymous ticket can also be answered without logging in. Tick *Public link* in the settings; the QR code page then shows a link with a random code, students scan it and answer, and the teacher can switch it off or make a new link (the old one stops working). One answer per browser (a cookie, so approximate), at most 500 responses and 120 a minute. Answers are stored exactly like logged-in anonymous ones, with no user, attempt, time or log entry, and are mixed in the same results (shown from three responses). The report works with no student enrolled.
